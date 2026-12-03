@@ -1,15 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id), MiB=1048576, LIMIT=96*MiB, MAX=32*MiB, MAX_COUNT=8;
-const queue=[]; let stream=null, token='', ready=false, busy=false, capturing=false, opening=false, sent=0, used=0, timer=null, retryDelay=1000, blocked=false, installEvent;
+const queue=[]; let stream=null, token='', ready=false, busy=false, capturing=false, opening=false, connecting=false, sent=0, used=0, timer=null, retryDelay=1000, blocked=false, installEvent;
 const endpoint=new URL('receive.php',location.href);
 function note(s){$('message').textContent=s}
 function render(){
- const canCapture=ready&&!blocked&&stream&&!capturing&&queue.length<MAX_COUNT&&used+MAX<=LIMIT;
- $('shoot').disabled=!canCapture; $('start').disabled=!ready||!!stream||opening; $('stop').disabled=!stream||capturing;
- $('retry').disabled=!ready||busy||!queue.length; $('discard').disabled=busy||capturing||!queue.length;
+ const canCapture=ready&&!blocked&&!connecting&&stream&&!capturing&&queue.length<MAX_COUNT&&used+MAX<=LIMIT;
+ $('shoot').disabled=!canCapture; $('start').disabled=!ready||!!stream||opening||connecting; $('stop').disabled=!stream||capturing;
+ $('retry').disabled=!ready||busy||connecting||!queue.length; $('discard').disabled=busy||capturing||!queue.length;
  $('counts').textContent=sent+' recibidas · '+queue.length+' pendientes';
  $('memory').value=used/MiB; const label=$('state');
- label.textContent=!ready?'Sin conectar':blocked?'Envío bloqueado':queue.length?(busy?'Enviando…':'Pendientes en memoria'):capturing?'Capturando…':'Sin pendientes';
+ label.textContent=connecting?'Verificando receptor…':!ready?'Sin conectar':blocked?'Envío bloqueado':queue.length>=MAX_COUNT||used+MAX>LIMIT?'Memoria llena · captura bloqueada':queue.length?(busy?'Enviando…':'Pendientes en memoria'):capturing?'Capturando…':'Sin pendientes';
  label.dataset.state=blocked?'error':ready&&!queue.length?'ok':'pending';
 }
 async function request(method,headers={},body,secret=token){
@@ -17,16 +17,16 @@ async function request(method,headers={},body,secret=token){
  try{return await fetch(endpoint,{method,headers:{'X-OCRE-Token':secret,...headers},body,cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal})}finally{clearTimeout(timeout)}
 }
 $('connect').onclick=async()=>{
- if(busy||capturing||queue.length){note('Resuelve las capturas pendientes antes de cambiar la clave.');return}
+ if(busy||capturing||opening||connecting){note('Espera a que termine la operación actual.');return}
  const candidate=$('token').value.trim(); if(!candidate)return;
- $('connect').disabled=true; try{const r=await request('GET',{},undefined,candidate);if(!r.ok)throw Error('Recepción no disponible ('+r.status+')');const j=await r.json();if(j.status!=='ready')throw Error('Respuesta de recepción incorrecta');
- token=candidate;ready=true;blocked=false;$('token').value='';$('connection').textContent='Receptor autenticado y disponible.';note('Abre la cámara.');}
- catch(e){ready=false;token='';stop();$('connection').textContent=e.message}
- finally{$('connect').disabled=false;render()}
+ connecting=true;clearTimeout(timer);$('connect').disabled=true;render(); try{const r=await request('GET',{},undefined,candidate);if(!r.ok)throw Error('Recepción no disponible ('+r.status+')');const j=await r.json();if(j.status!=='ready')throw Error('Respuesta de recepción incorrecta');
+ token=candidate;ready=true;blocked=false;$('token').value='';$('connection').textContent='Receptor autenticado y disponible.';note(queue.length?'Clave validada; reanudando envíos.':'Abre la cámara.');}
+ catch(e){$('connection').textContent=e.message;if(!ready)stop()}
+ finally{connecting=false;$('connect').disabled=false;render();pump()}
 };
 function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('mode').textContent='Cámara detenida';render()}
 $('start').onclick=async()=>{
- if(!ready||stream||opening)return;opening=true;render();
+ if(!ready||stream||opening||connecting)return;opening=true;render();
  try{if(!navigator.mediaDevices?.getUserMedia)throw Error('La cámara necesita HTTPS y un navegador compatible.');
  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
  $('video').srcObject=stream;await $('video').play();const t=stream.getVideoTracks()[0];t.addEventListener('ended',stop,{once:true});
@@ -51,7 +51,7 @@ $('shoot').onclick=async()=>{
 };
 function schedule(){clearTimeout(timer);if(!queue.length||blocked)return;timer=setTimeout(pump,retryDelay);retryDelay=Math.min(retryDelay*2,30000)}
 async function pump(){
- if(busy||!ready||blocked||!queue.length)return;clearTimeout(timer);
+ if(busy||connecting||!ready||blocked||!queue.length)return;clearTimeout(timer);
  if(!navigator.onLine){note('Sin conexión. Mantén abierta la app.');schedule();render();return}
  busy=true;render();try{while(queue.length){
  const x=queue[0];const r=await request('POST',{'Content-Type':'image/jpeg','X-Capture-Id':x.id,'X-SHA256':x.hash,'X-Captured-At':x.at,'X-Capture-Method':x.method},x.bytes);
