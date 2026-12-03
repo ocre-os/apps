@@ -55,7 +55,7 @@ async function pump(){
  if(!navigator.onLine){note('Sin conexión. Mantén abierta la app.');schedule();render();return}
  busy=true;render();try{while(queue.length){
  const x=queue[0];const r=await request('POST',{'Content-Type':'image/jpeg','X-Capture-Id':x.id,'X-SHA256':x.hash,'X-Captured-At':x.at,'X-Capture-Method':x.method},x.bytes);
- if(!r.ok){if([400,401,403,409,413,415,422].includes(r.status))blocked=true;throw Error('Servidor: '+r.status)}
+ if(!r.ok){if([400,401,403,409,413,415,422,507].includes(r.status))blocked=true;throw Error(r.status===507?'Capacidad del servidor agotada; conserva las fotos y reintenta al liberar espacio.':'Servidor: '+r.status)}
  const j=await r.json();if(j.id!==x.id||j.sha256!==x.hash||j.bytes!==x.bytes.byteLength||j.status!=='stored')throw Error('Acuse no coincide; se conserva la foto.');
  queue.shift();used-=x.bytes.byteLength;sent++;retryDelay=1000;note('Original confirmado por el servidor.');render()
  }}catch(e){note(e.message+(blocked?' · Revisión necesaria.':' · Reintento automático.'));schedule()}finally{busy=false;render()}

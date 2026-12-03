@@ -6,6 +6,9 @@ header('X-Content-Type-Options: nosniff');
 function reply(int $code, array $body): void { http_response_code($code); echo json_encode($body, JSON_UNESCAPED_SLASHES); exit; }
 function fail(int $code, string $message): void { reply($code, ['error'=>$message]); }
 const MAX_BYTES = 33554432;
+const DEFAULT_QUOTA = 1073741824;
+const DEFAULT_COUNT = 2000;
+const RESERVE_BYTES = 67108864;
 umask(0077);
 $configPath = getenv('OCRE_CAMERA_CONFIG') ?: dirname(__DIR__, 3).'/ocre-camera-private/config.json';
 $config = is_readable($configPath) ? json_decode((string)file_get_contents($configPath), true) : null;
@@ -16,6 +19,8 @@ $root = realpath($config['storage_dir']);
 $docroot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
 $public = realpath(dirname(__DIR__));
 if ($root===false || $docroot===false || $public===false || $root===$docroot || strpos($root,$docroot.DIRECTORY_SEPARATOR)===0 || $root===$public || strpos($root,$public.DIRECTORY_SEPARATOR)===0 || !is_dir($root) || !is_writable($root)) fail(503,'storage_not_ready');
+$quota=$config['quota_bytes']??DEFAULT_QUOTA; $maxCount=$config['max_captures']??DEFAULT_COUNT;
+if (!is_int($quota)||$quota<1||!is_int($maxCount)||$maxCount<1) fail(503,'invalid_quota');
 $verb=$_SERVER['REQUEST_METHOD']??'';
 if ($verb==='GET') reply(200,['status'=>'ready','max_bytes'=>MAX_BYTES]);
 if ($verb!=='POST') fail(405,'method');
@@ -33,7 +38,7 @@ $method=$_SERVER['HTTP_X_CAPTURE_METHOD']??'';
 if (!in_array($method,['takePhoto','preview-jpeg'],true)) fail(400,'invalid_method');
 $at=$_SERVER['HTTP_X_CAPTURED_AT']??'';
 if (!preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/D',$at)) fail(400,'invalid_capture_time');
-$lock=fopen($root.'/'.$id.'.lock','c');
+$lock=fopen($root.'/.receiver.lock','c');
 if ($lock===false || !flock($lock,LOCK_EX)) fail(503,'lock_failed');
 $target=$root.'/'.$id.'.jpg'; $meta=$root.'/'.$id.'.json';
 function atomicWrite(string $root,string $target,string $data): bool {
@@ -45,7 +50,17 @@ function atomicWrite(string $root,string $target,string $data): bool {
 }
 $exists=is_file($target);
 if ($exists && (!hash_equals($hash,(string)hash_file('sha256',$target)) || filesize($target)!==strlen($body))) fail(409,'id_conflict');
-if (!$exists && !atomicWrite($root,$target,$body)) fail(507,'storage_failed');
+if (!$exists) {
+ $total=0; $count=0;
+ foreach (new DirectoryIterator($root) as $entry) {
+  if ($entry->isDot() || !$entry->isFile()) continue;
+  $total+=$entry->getSize();
+  if (substr($entry->getFilename(),-4)==='.jpg') $count++;
+ }
+ $free=disk_free_space($root);
+ if ($count >= $maxCount || $total+strlen($body)+4096 > $quota || $free===false || $free < strlen($body)+RESERVE_BYTES) fail(507,'quota_or_capacity');
+ if (!atomicWrite($root,$target,$body)) fail(507,'storage_failed');
+}
 if (!is_file($meta)) {
  $record=json_encode(['id'=>$id,'sha256'=>$hash,'bytes'=>strlen($body),'width'=>$info[0],'height'=>$info[1],'capture_method'=>$method,'captured_at'=>$at,'received_at'=>gmdate('c')],JSON_UNESCAPED_SLASHES);
  if ($record===false || !atomicWrite($root,$meta,$record)) fail(507,'metadata_failed');

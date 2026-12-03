@@ -12,7 +12,7 @@ Instalar desde Chrome Android en HTTPS; conectar con la clave, abrir cámara, di
 
 ## Contrato
 
-GET autenticado devuelve ready; POST JPEG con ID UUID, SHA-256, fecha de captura y método. El receptor valida, almacena fuera de webroot, verifica bytes y hash, y devuelve acuse; reintento mismo ID/hash es idempotente; ID con contenido distinto devuelve 409. Se libera la memoria solo tras acuse coincidente. No hay IA, álbumes ni clasificación aún. No se promete resistencia a corte eléctrico total, ni límites globales de cuota/retención, ni autenticación multiusuario: antes de producción real definir cuotas, backups, monitorización, rotación de token y permisos de lectura. No integrar en catálogo hasta verificar extremo a extremo.
+GET autenticado devuelve ready; POST JPEG con ID UUID, SHA-256, fecha de captura y método. El receptor valida, almacena fuera de webroot, verifica bytes y hash, y devuelve acuse; reintento mismo ID/hash es idempotente; ID con contenido distinto devuelve 409. Se libera la memoria solo tras acuse coincidente. No hay IA, álbumes ni clasificación aún. Cuota inicial por directorio: 1 GiB y 2000 originales, configurable mediante quota_bytes y max_captures; se conserva una reserva de 64 MiB de disco. Una respuesta 507 conserva la cola RAM y bloquea capturas hasta reintento explícito. No hay borrado automático. No se promete resistencia a corte eléctrico total ni autenticación multiusuario: antes de producción real definir retención, backups, monitorización, rotación de token y permisos de lectura. No integrar en catálogo hasta verificar extremo a extremo.
 
 ## Pruebas de aceptación
 
@@ -25,3 +25,5 @@ GET autenticado devuelve ready; POST JPEG con ID UUID, SHA-256, fecha de captura
 7. Confirmar que el receptor no altera las apps existentes. Usar datos sintéticos para pruebas.
 
 Etapa 2: controles y sensores disponibles, diagnóstico y calidad. Etapa 3: velocidad, análisis individual/grupal, procesamiento remoto y local.
+
+8. Verificar cuota por bytes y cantidad, rechazo 507 sin nuevo original, reintento idempotente con cuota llena y archivo de bloqueo global. Comprobar encabezados HTTP en cPanel y que no existe acceso directo a los originales.
