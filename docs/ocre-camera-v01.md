@@ -27,3 +27,9 @@ GET autenticado devuelve ready; POST JPEG con ID UUID, SHA-256, fecha de captura
 Etapa 2: controles y sensores disponibles, diagnóstico y calidad. Etapa 3: velocidad, análisis individual/grupal, procesamiento remoto y local.
 
 8. Verificar cuota por bytes y cantidad, rechazo 507 sin nuevo original, reintento idempotente con cuota llena y archivo de bloqueo global. Comprobar encabezados HTTP en cPanel y que no existe acceso directo a los originales.
+
+## Control del navegador y aislamiento
+
+La aplicación no habilita el campo de credencial, cámara ni envío hasta que su propio service worker (ruta y scope exactos) controle el documento. Si cambia a otro controlador, invalida la sesión, aborta la solicitud activa y conserva la cola en memoria; al recuperar el controlador se requiere reautenticación. No desregistra workers de otras apps. Esta compuerta mitiga la interferencia accidental del service worker histórico del portal, no constituye una frontera de seguridad frente a scripts del mismo origen ni garantiza el comportamiento interno del navegador. En apps.ocre.mx solo usar imágenes sintéticas en el piloto. Antes de fotos reales se requiere validar un origen dedicado y la política de almacenamiento; no cambiar DNS ni otros workers desde esta rama.
+
+Pruebas de cliente reproducibles: desde raíz del repo, ejecutar `node --test docs/ocre-camera-tests/client.test.cjs`. Son simulaciones de JavaScript, no pruebas de hardware ni del navegador real.
