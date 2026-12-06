@@ -49,16 +49,6 @@
         <div class="ctrl" id="ctrlIrregular"><span>Irregular</span><label class="switch chico"><input id="irregular" type="checkbox" aria-label="Ritmo irregular"><span></span></label><output id="irregularVal"></output></div>
       </section>
 
-      <section class="card sincro" aria-label="Sincronizar con la música">
-        <div class="ctrl"><span>Sincronizar</span><label class="switch chico"><input id="sincro" type="checkbox" aria-label="Sincronizar el efecto con la música"><span></span></label><output id="sincroVal"></output></div>
-        <label class="ctrl"><span>Sensibilidad</span><input id="sens" type="range" min="0" max="100" step="1"><output id="sensVal"></output></label>
-        <div class="medidor" id="medidor" hidden>
-          <div class="barra" aria-hidden="true"><i id="barraNivel"></i><b id="marcaUmbral"></b></div>
-          <span id="golpe" class="golpe" aria-hidden="true">●</span>
-        </div>
-        <p id="estadoSincro" class="ayuda" role="status"></p>
-      </section>
-
       <section class="card musica" aria-label="Música">
         <div class="canciones">
           <button type="button" data-cancion="0">Jingle Bells</button>
@@ -100,6 +90,6 @@
       <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     </div>
   </main>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
