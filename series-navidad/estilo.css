@@ -73,3 +73,11 @@ canvas{width:100%;height:auto;background:#0d0905;border-radius:10px;border:1px s
 .canciones .parar{color:var(--sub);text-align:center}
 .canciones .parar::before{content:""}
 .musica .ayuda{margin:2px 0 0;min-height:1.2em}
+
+/* Sincronizar con la música */
+.medidor{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.barra{position:relative;flex:1;height:12px;border-radius:99px;background:#0d0905;border:1px solid var(--line);overflow:hidden}
+.barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7bd88f,#ffb45c,#ff7a6b);transition:width .25s}
+.barra b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--txt);opacity:.8}
+.golpe{color:#3a2c1e;font-size:16px;transition:color .1s}
+.golpe.on{color:var(--warm)}

@@ -27,6 +27,10 @@ if ($version > 0 && $version < 10000) {
         'ip'      => preg_replace('/[^0-9.]/', '', (string)($_GET['ip'] ?? '')),
         'espera'  => !empty($_GET['espera']),
         'cancion' => (int)($_GET['cancion'] ?? -1),
+        'nivel'   => (int)($_GET['nivel'] ?? -1),
+        'pico'    => (int)($_GET['pico'] ?? 0),
+        'golpes'  => (int)($_GET['golpes'] ?? 0),
+        'umbral'  => (int)($_GET['umbral'] ?? 0),
         'resta'   => (int)($_GET['resta'] ?? 0),
     ]);
 }
@@ -56,6 +60,9 @@ echo 'irregular=' . ($c['irregular'] ? 1 : 0) . "\n";
 echo 'periodo=' . (int)$c['periodo'] . "\n";
 echo 'volumen=' . (int)$c['volumen'] . "\n";
 echo 'tono=' . (int)$c['tono'] . "\n";
+echo 'sincro=' . ($c['sincro'] ? 1 : 0) . "\n";
+echo 'sens=' . (int)$c['sens'] . "\n";
+echo 'medir=' . max(0, (int)$c['medirHasta'] - time()) . "\n";
 echo 'min=' . sprintf('%.5f', $c['min']) . "\n";
 echo 'max=' . sprintf('%.4f', $c['max']) . "\n";
 echo 'gamma=' . sprintf('%.2f', $c['gamma']) . "\n";

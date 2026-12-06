@@ -105,6 +105,8 @@ function pintarConfig() {
   $('gamma').value = config.gamma;
   $('volumen').value = config.volumen ?? 60;
   $('tono').value = config.tono ?? 0;
+  $('sincro').checked = !!config.sincro;
+  $('sens').value = config.sens ?? 60;
   pintarValores();
 }
 
@@ -117,6 +119,8 @@ function pintarValores() {
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
   $('pruebaVal').textContent = pct(posAUmbral(+$('prueba').value));
   $('volumenVal').textContent = $('volumen').value + ' %';
+  $('sincroVal').textContent = $('sincro').checked ? 'sí' : 'no';
+  $('sensVal').textContent = $('sens').value + ' %';
   const t = +$('tono').value;
   $('tonoVal').textContent = t === 0 ? 'normal' : (t > 0 ? '+' : '−') + Math.abs(t);
   $('tono').title = 'Semitonos (12 = una octava)';
@@ -136,6 +140,7 @@ function pintarEstado() {
   $('btnTerminar').hidden = !(resta > 0);
 
   pintarMusica(ahora);
+  pintarSincro(ahora);
   if (!estado || !estado.visto) {
     pill.className = 'pill desconocido'; pill.textContent = 'Sin reporte';
     $('resumenPlaca').textContent = 'sin reporte';
@@ -162,6 +167,33 @@ function pintarEstado() {
     const dd = document.createElement('dd'); dd.textContent = v;
     dl.append(dt, dd);
   }
+}
+
+// Medidor del micrófono: escala de 0 a 400 cuentas del ADC.
+const ESCALA_MIC = 400;
+let golpesAntes = null, medidorHasta = 0;
+function pintarSincro(ahora) {
+  const viejo = !estado || estado.version < 14;
+  const abierto = Date.now() < medidorHasta;
+  $('medidor').hidden = !abierto || viejo;
+  let txt = '';
+  if (viejo) txt = 'Necesita el firmware v14 y el micrófono conectado.';
+  else if (abierto && estado.nivel >= 0) {
+    $('barraNivel').style.width = Math.min(100, estado.nivel / ESCALA_MIC * 100) + '%';
+    $('marcaUmbral').style.left = Math.min(100, estado.umbral / ESCALA_MIC * 100) + '%';
+    if (golpesAntes !== null && estado.golpes !== golpesAntes) {
+      $('golpe').classList.add('on'); setTimeout(() => $('golpe').classList.remove('on'), 180);
+    }
+    golpesAntes = estado.golpes;
+    txt = estado.nivel > estado.umbral ? 'Escuchando música.' : 'Silencio o música muy baja: sube la sensibilidad o gira el potenciómetro.';
+  } else if (!abierto) txt = 'Mueve la sensibilidad para ver el nivel del micrófono.';
+  $('estadoSincro').textContent = txt;
+}
+
+function abrirMedidor() {
+  // Pide a la placa reportar el nivel seguido durante 90 s y consulta más rápido.
+  if (Date.now() > medidorHasta - 60000) cambiar({ medir: 1 }, true);
+  medidorHasta = Date.now() + 90000;
 }
 
 function pintarMusica(ahora) {
@@ -315,6 +347,8 @@ function enlazar() {
     pintarEstado();
   }));
   $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
+  $('sincro').addEventListener('change', (e) => { config.sincro = e.target.checked; pintarValores(); cambiar({ sincro: config.sincro }, true); abrirMedidor(); });
+  $('sens').addEventListener('input', (e) => { config.sens = +e.target.value; pintarValores(); cambiar({ sens: config.sens }); abrirMedidor(); });
   $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });
   $('btnActualizar').addEventListener('click', () => { cambiar({ orden: 'actualizar' }, true); avisar('Orden enviada: si hay versión nueva, las series parpadearán mientras se instala.'); });
@@ -338,7 +372,8 @@ async function iniciar() {
   mostrar('ninguna');
   if (await refrescar()) mostrar('panel');
   requestAnimationFrame(cuadro);
-  setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden) refrescar(); }, 4000);
+  setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden && Date.now() > medidorHasta) refrescar(); }, 4000);
+  setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden && Date.now() < medidorHasta) refrescar(); }, 700);
   setInterval(() => { if (config) pintarEstado(); }, 1000);
 }
 
