@@ -1,0 +1,22 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "OCRE Polimob Sync",
+  "descripcion": "Instala el sincronizador de configuraciones compartidas de Mozaik en esta computadora.",
+  "seccion": "integracion",
+  "orden": 10,
+  "icono": "sync",
+  "version": "v0.6.5",
+  "etiquetas": [
+    "Sincronización de configuraciones",
+    "Windows · .cmd"
+  ],
+  "estado": {
+    "tipo": "available",
+    "texto": "Descargar instalador"
+  },
+  "accion": {
+    "texto": "Descargar",
+    "href": "OCRE-Polimob-Sync-Installer.cmd",
+    "descarga": true
+  }
+}

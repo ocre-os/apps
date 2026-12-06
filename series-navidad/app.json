@@ -1,0 +1,20 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "Series navideñas",
+  "descripcion": "Control remoto del módulo ESP32 de las series: efectos, brillo, música, sincronía con el micrófono y actualizaciones.",
+  "seccion": "hogar",
+  "orden": 10,
+  "icono": "luces",
+  "version": "Firmware v15",
+  "etiquetas": [
+    "ESP32-S3 · 3 series",
+    "Privado · con contraseña"
+  ],
+  "estado": {
+    "tipo": "available",
+    "texto": "En línea"
+  },
+  "accion": {
+    "texto": "Abrir panel"
+  }
+}

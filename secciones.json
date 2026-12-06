@@ -1,0 +1,8 @@
+[
+  { "id": "sistemas",      "titulo": "Supervisión",                  "etiqueta": "SISTEMAS",      "sub": "Estado y observabilidad" },
+  { "id": "produccion",    "titulo": "Herramientas de taller",       "etiqueta": "PRODUCCIÓN",    "sub": "Cálculo y preparación" },
+  { "id": "integracion",   "titulo": "Mozaik y automatización",      "etiqueta": "INTEGRACIÓN",   "sub": "Archivos y configuración" },
+  { "id": "investigacion", "titulo": "Laboratorio de razonamiento",  "etiqueta": "INVESTIGACIÓN", "sub": "Análisis y comprobaciones" },
+  { "id": "hogar",         "titulo": "Iluminación y temporada",      "etiqueta": "HOGAR",         "sub": "Control de dispositivos" },
+  { "id": "otras",         "titulo": "Otras aplicaciones",           "etiqueta": "OTRAS",         "sub": "Sin sección asignada" }
+]

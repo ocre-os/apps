@@ -1,0 +1,20 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "Cizalla Hidráulica Krass",
+  "descripcion": "Referencia de gap, ángulo y altura para corte de lámina.",
+  "seccion": "produccion",
+  "orden": 10,
+  "icono": "cizalla",
+  "version": "v3",
+  "etiquetas": [
+    "Corte de lámina",
+    "Parámetros de ajuste"
+  ],
+  "estado": {
+    "tipo": "available",
+    "texto": "Disponible"
+  },
+  "accion": {
+    "texto": "Abrir"
+  }
+}

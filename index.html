@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#0b1318">
   <meta name="description" content="Biblioteca de aplicaciones OCRE Tecnologías: diagnóstico OCRE-OS, herramientas para taller, ingeniería y producción.">
   <title>OCRE Apps · Biblioteca</title>
-  <link rel="stylesheet" href="library.css?v=20261024-library-v2">
+  <link rel="stylesheet" href="library.css?v=20261206-catalogo">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
   <div class="shell">
     <header class="header">
       <div class="identity"><span class="brand-mark" aria-hidden="true">O</span><span class="identity-text"><strong>OCRE <span>APPS</span></strong><small>TECNOLOGÍAS · HERRAMIENTAS</small></span></div>
-      <span class="release" title="Versión de la interfaz de la biblioteca, no de cada aplicación">Biblioteca <strong>v2.0</strong></span>
+      <span class="release" title="Versión de la interfaz de la biblioteca, no de cada aplicación">Biblioteca <strong>v2.1</strong></span>
     </header>
 
     <main>
@@ -24,78 +24,19 @@
       </div>
 
       <section class="overview" aria-label="Resumen de la biblioteca">
-        <div><strong>7</strong><span>Aplicaciones listadas</span></div>
-        <div><strong>5</strong><span>Accesos web disponibles</span></div>
-        <div><strong>1</strong><span>Instalador disponible</span></div>
-        <div><strong>1</strong><span>Pendiente de migración</span></div>
+        <div><strong id="cuentaApps">–</strong><span>Aplicaciones listadas</span></div>
+        <div><strong id="cuentaWeb">–</strong><span>Accesos web disponibles</span></div>
+        <div><strong id="cuentaInstaladores">–</strong><span>Instalador disponible</span></div>
+        <div><strong id="cuentaPendientes">–</strong><span>Pendiente de migración</span></div>
       </section>
 
-      <section class="catalog-section" aria-labelledby="monitorTitle">
-        <div class="section-head"><div><p class="overline">01 · SISTEMAS</p><h2 id="monitorTitle">Supervisión</h2></div><span class="section-sub">Estado y observabilidad</span></div>
-        <div class="catalog-grid">
-          <a class="app app-featured" href="os-status/" aria-label="Abrir OCRE OS Status">
-            <div class="app-head"><div class="app-icon diagnostic" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="2 13 7 13 10 6 14 18 17 12 22 12"/></svg></div><span class="app-version">v2 · interfaz</span></div>
-            <div class="app-info"><h3>OCRE OS Status</h3><p>Diagnóstico en vivo de Core y Staging: acceso, API, base de datos, esquema y servicios operativos.</p></div>
-            <div class="app-meta"><span>Estado de plataforma y agentes</span><span>CORE / STAGING</span></div>
-            <div class="app-foot"><span class="state available"><i></i>Live diagnostics</span><span class="app-action">Abrir panel <span aria-hidden="true">↗</span></span></div>
-          </a>
-        </div>
-      </section>
-
-      <section class="catalog-section" aria-labelledby="productionTitle">
-        <div class="section-head"><div><p class="overline">02 · PRODUCCIÓN</p><h2 id="productionTitle">Herramientas de taller</h2></div><span class="section-sub">Cálculo y preparación</span></div>
-        <div class="catalog-grid">
-          <a class="app" href="cizalla/" aria-label="Abrir Cizalla Hidráulica Krass">
-            <div class="app-head"><div class="app-icon fabrication" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 17h18M6 8v7m12-7v7M9 12h6"/></svg></div><span class="app-version">v3</span></div>
-            <div class="app-info"><h3>Cizalla Hidráulica Krass</h3><p>Referencia de gap, ángulo y altura para corte de lámina.</p></div>
-            <div class="app-meta"><span>Corte de lámina</span><span>Parámetros de ajuste</span></div>
-            <div class="app-foot"><span class="state available"><i></i>Disponible</span><span class="app-action">Abrir <span aria-hidden="true">↗</span></span></div>
-          </a>
-          <a class="app" href="escuadra/" aria-label="Abrir Escuadra Gantry">
-            <div class="app-head"><div class="app-icon geometry" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V4l16 16H4ZM9 16h3"/></svg></div><span class="app-version">Actual</span></div>
-            <div class="app-info"><h3>Escuadra Gantry</h3><p>Cálculo de corrección de escuadra para routers, láseres y sierras con puente.</p></div>
-            <div class="app-meta"><span>Alineación mecánica</span><span>Geometría de pórtico</span></div>
-            <div class="app-foot"><span class="state available"><i></i>Disponible</span><span class="app-action">Abrir <span aria-hidden="true">↗</span></span></div>
-          </a>
-          <div class="app app-pending" aria-label="Alineación Óptica Láser, pendiente de migrar">
-            <div class="app-head"><div class="app-icon laser" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><span class="app-version muted">Sin versión publicada</span></div>
-            <div class="app-info"><h3>Alineación Óptica Láser</h3><p>Guía de pruebas para operador y técnico con registro visual.</p></div>
-            <div class="app-meta"><span>Óptica láser</span><span>Operador / técnico</span></div>
-            <div class="app-foot"><span class="state pending"><i></i>Pendiente de migrar</span><span class="app-action muted">Sin acceso web</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="catalog-section" aria-labelledby="integrationTitle">
-        <div class="section-head"><div><p class="overline">03 · INTEGRACIÓN</p><h2 id="integrationTitle">Mozaik y automatización</h2></div><span class="section-sub">Archivos y configuración</span></div>
-        <div class="catalog-grid">
-          <a class="app" href="polimob-sync/OCRE-Polimob-Sync-Installer.cmd" download aria-label="Descargar instalador de OCRE Polimob Sync">
-            <div class="app-head"><div class="app-icon sync" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7V3l-4 4 4 4V7H9a5 5 0 0 0-5 5M4 17v4l4-4-4-4v4h7a5 5 0 0 0 5-5"/></svg></div><span class="app-version">v0.6.5</span></div>
-            <div class="app-info"><h3>OCRE Polimob Sync</h3><p>Instala el sincronizador de configuraciones compartidas de Mozaik en esta computadora.</p></div>
-            <div class="app-meta"><span>Sincronización de configuraciones</span><span>Windows · .cmd</span></div>
-            <div class="app-foot"><span class="state available"><i></i>Descargar instalador</span><span class="app-action">Descargar <span aria-hidden="true">↓</span></span></div>
-          </a>
-          <a class="app" href="limpiador-mozaik/" aria-label="Abrir Limpiador Mozaik KDT en revisión y simulación">
-            <div class="app-head"><div class="app-icon files" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><span class="app-version">En desarrollo</span></div>
-            <div class="app-info"><h3>Limpiador Mozaik KDT</h3><p>Limpia producciones Mozaik: NC para router, MPR para taladro, macros extra y paquete ZIP con resumen revisable.</p></div>
-            <div class="app-meta"><span>Router NC / Taladro MPR</span><span>ZIP y revisión</span></div>
-            <div class="app-foot"><span class="state review"><i></i>Revisión y simulación</span><span class="app-action">Abrir herramienta <span aria-hidden="true">↗</span></span></div>
-          </a>
-        </div>
-      </section>
-      <section class="catalog-section" aria-labelledby="prismaTitle">
-        <div class="section-head"><div><p class="overline">04 · INVESTIGACIÓN</p><h2 id="prismaTitle">Laboratorio de razonamiento</h2></div><span class="section-sub">Análisis y comprobaciones</span></div>
-        <div class="catalog-grid">
-          <a class="app" href="prisma/" aria-label="Abrir PRISMA, laboratorio de razonamiento verificable">
-            <div class="app-head"><div class="app-icon geometry" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l9 18H3L12 2Z"/><path d="M9 14h6M12 8v8"/></svg></div><span class="app-version">v0.3 · experimental</span></div>
-            <div class="app-info"><h3>OCRE PRISMA</h3><p>Analiza problemas con hipótesis, observaciones y comprobaciones. Compara qué pruebas distinguen mejor entre explicaciones, sin IA.</p></div>
-            <div class="app-meta"><span>Razonamiento verificable</span><span>Datos locales · Sin sincronización</span></div>
-            <div class="app-foot"><span class="state review"><i></i>Prototipo experimental</span><span class="app-action">Abrir laboratorio <span aria-hidden="true">↗</span></span></div>
-          </a>
-        </div>
-      </section>
+      <!-- Las secciones y tarjetas se generan desde catalogo.php: cada carpeta con un
+           archivo app.json aparece sola. Formato en README.md. -->
+      <div id="catalogo" aria-live="polite"></div>
+      <noscript><p class="catalogo-aviso">Activa JavaScript para ver la biblioteca.</p></noscript>
     </main>
-    <footer><span>OCRE Tecnologías · Biblioteca v2.0</span><span>Las herramientas de producción deben revisarse antes de usarse en máquina.</span></footer>
+    <footer><span>OCRE Tecnologías · Biblioteca v2.1</span><span>Las herramientas de producción deben revisarse antes de usarse en máquina.</span></footer>
   </div>
+  <script src="biblioteca.js?v=20261206"></script>
 </body>
 </html>

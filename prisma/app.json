@@ -1,0 +1,20 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "OCRE PRISMA",
+  "descripcion": "Analiza problemas con hipótesis, observaciones y comprobaciones. Compara qué pruebas distinguen mejor entre explicaciones, sin IA.",
+  "seccion": "investigacion",
+  "orden": 10,
+  "icono": "prisma",
+  "version": "v0.3 · experimental",
+  "etiquetas": [
+    "Razonamiento verificable",
+    "Datos locales · Sin sincronización"
+  ],
+  "estado": {
+    "tipo": "review",
+    "texto": "Prototipo experimental"
+  },
+  "accion": {
+    "texto": "Abrir laboratorio"
+  }
+}

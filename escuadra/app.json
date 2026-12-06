@@ -1,0 +1,20 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "Escuadra Gantry",
+  "descripcion": "Cálculo de corrección de escuadra para routers, láseres y sierras con puente.",
+  "seccion": "produccion",
+  "orden": 20,
+  "icono": "escuadra",
+  "version": "Actual",
+  "etiquetas": [
+    "Alineación mecánica",
+    "Geometría de pórtico"
+  ],
+  "estado": {
+    "tipo": "available",
+    "texto": "Disponible"
+  },
+  "accion": {
+    "texto": "Abrir"
+  }
+}

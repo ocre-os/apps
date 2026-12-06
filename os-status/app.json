@@ -1,0 +1,21 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "OCRE OS Status",
+  "descripcion": "Diagnóstico en vivo de Core y Staging: acceso, API, base de datos, esquema y servicios operativos.",
+  "seccion": "sistemas",
+  "orden": 10,
+  "icono": "pulso",
+  "version": "v2 · interfaz",
+  "etiquetas": [
+    "Estado de plataforma y agentes",
+    "CORE / STAGING"
+  ],
+  "destacada": true,
+  "estado": {
+    "tipo": "available",
+    "texto": "Live diagnostics"
+  },
+  "accion": {
+    "texto": "Abrir panel"
+  }
+}
