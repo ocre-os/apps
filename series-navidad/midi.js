@@ -5,6 +5,10 @@
 // [nota MIDI uint8, duración en ms uint16 LE] por nota (nota 0 = silencio).
 
 const Midi = (() => {
+  // Familias de instrumentos General MIDI (programa / 8)
+  const FAMILIAS = ['piano', 'percusión afinada', 'órgano', 'guitarra', 'bajo', 'cuerdas', 'conjunto', 'metales',
+    'lengüetas', 'flautas', 'sintetizador solista', 'colchón de sintetizador', 'efectos', 'étnico', 'percusión', 'efectos'];
+
   function leerVLQ(d, p) {
     let v = 0, b;
     do { b = d[p.i++]; v = (v << 7) | (b & 0x7f); } while (b & 0x80 && p.i < d.length);
@@ -45,7 +49,8 @@ const Midi = (() => {
         const a = d[pos.i++];
         const conDos = tipo !== 0xc0 && tipo !== 0xd0;
         const v = conDos ? d[pos.i++] : 0;
-        if (tipo === 0x90 && v > 0) eventos.push([tick, 1, a, canal]);
+        if (tipo === 0xc0) eventos.push([tick, 2, a, canal]);   // instrumento
+        else if (tipo === 0x90 && v > 0) eventos.push([tick, 1, a, canal]);
         else if (tipo === 0x80 || (tipo === 0x90 && v === 0)) eventos.push([tick, 0, a, canal]);
       }
       crudas.push({ nombre, eventos });
@@ -64,19 +69,67 @@ const Midi = (() => {
       }
       return ms;
     };
+    // Una «pista» por cada pista y canal del archivo: los MIDI de formato 0
+    // traen todos los instrumentos en una sola pista, separados por canal.
     let duracionMs = 0;
-    const pistas = crudas.map((c, i) => {
-      const abiertas = new Map(), notas = [];
-      for (const [tick, on, n, canal] of c.eventos) {
+    const pistas = [];
+    crudas.forEach((c, i) => {
+      const porCanal = new Map();
+      const de = (canal) => {
+        if (!porCanal.has(canal)) porCanal.set(canal, { abiertas: new Map(), notas: [], programa: -1 });
+        return porCanal.get(canal);
+      };
+      for (const [tick, tipo, n, canal] of c.eventos) {
         if (canal === 9) continue;               // canal 10: percusión
-        const k = canal * 128 + n;
-        if (on) { if (!abiertas.has(k)) abiertas.set(k, tick); }
-        else if (abiertas.has(k)) { notas.push({ ini: aMs(abiertas.get(k)), fin: aMs(tick), n, canal }); abiertas.delete(k); }
+        const v = de(canal);
+        if (tipo === 2) { if (v.programa < 0) v.programa = n; continue; }
+        if (tipo === 1) { if (!v.abiertas.has(n)) v.abiertas.set(n, tick); }
+        else if (v.abiertas.has(n)) { v.notas.push({ ini: aMs(v.abiertas.get(n)), fin: aMs(tick), n, canal }); v.abiertas.delete(n); }
       }
-      notas.forEach((x) => { duracionMs = Math.max(duracionMs, x.fin); });
-      return { nombre: c.nombre || 'Pista ' + (i + 1), notas };
-    }).filter((x) => x.notas.length);
+      for (const [canal, v] of porCanal) {
+        if (!v.notas.length) continue;
+        v.notas.forEach((x) => { duracionMs = Math.max(duracionMs, x.fin); });
+        const instrumento = v.programa >= 0 ? FAMILIAS[v.programa >> 3] : '';
+        const base = c.nombre || 'Pista ' + (i + 1);
+        const nombre = porCanal.size > 1 || !c.nombre ? `${base} · canal ${canal + 1}${instrumento ? ' (' + instrumento + ')' : ''}` : base + (instrumento ? ' (' + instrumento + ')' : '');
+        pistas.push({ nombre, notas: v.notas, programa: v.programa, nombreOriginal: c.nombre });
+      }
+    });
     return { pistas, duracionMs };
+  }
+
+  // Qué tan probable es que una pista sea la melodía: notas cortas, una a la
+  // vez, en registro medio-agudo, con nombre o instrumento de solista. Las
+  // pistas de acompañamiento (acordes, colchones largos, bajo) puntúan bajo.
+  function puntuar(p) {
+    const ns = p.notas, k = ns.length;
+    if (k < 8) return -99;
+    const orden = [...ns].sort((a, b) => a.ini - b.ini);
+    let encimadas = 0;
+    for (let i = 1; i < k; i++) if (orden[i].ini < orden[i - 1].fin - 30) encimadas++;
+    const poli = encimadas / k;
+    const altura = ns.reduce((t, x) => t + x.n, 0) / k;
+    const durs = ns.map((x) => x.fin - x.ini).sort((a, b) => a - b);
+    const mediana = durs[k >> 1];
+    const fam = p.programa >= 0 ? p.programa >> 3 : -1;
+    const nombre = (p.nombreOriginal || '').toLowerCase();
+    let s = 0;
+    s += Math.max(-1, Math.min(1.2, (altura - 55) / 15));          // registro
+    s += 1.5 * (1 - Math.min(1, poli * 1.5));                        // una nota a la vez
+    s += mediana < 150 ? 0.2 : mediana < 900 ? 0.6 : mediana < 1500 ? -0.3 : -1.2;   // notas cortas
+    s += Math.log10(k) / 2;
+    if (/melod|lead|vocal|voice|voz|canto|solo|sing|tema|main|right|derech|flute|flaut/.test(nombre)) s += 2;
+    if (/bass|bajo|pad|string|cuerda|chord|acord|acomp|accomp|drum|bater|left|izquier/.test(nombre)) s -= 1.5;
+    if ([8, 10, 11].includes(fam)) s += 0.8;                         // lengüetas, flautas, solistas
+    if ([4, 11].includes(fam) || fam === 5 && mediana > 900) s -= 1; // bajo, colchones
+    if (fam === 11) s -= 1;
+    return s;
+  }
+
+  function pistaMelodia(pistas) {
+    let mejor = 0, puntos = -Infinity;
+    pistas.forEach((p, i) => { const s = puntuar(p); if (s > puntos) { puntos = s; mejor = i; } });
+    return mejor;
   }
 
   // Una sola voz: en cada momento suena la nota más aguda («línea superior»).
@@ -129,5 +182,5 @@ const Midi = (() => {
   }
   function parar() { try { if (osc) osc.stop(); } catch {} osc = null; }
 
-  return { leer, aMelodia, aMel1, escuchar, parar };
+  return { leer, pistaMelodia, aMelodia, aMel1, escuchar, parar };
 })();

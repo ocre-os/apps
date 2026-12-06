@@ -242,9 +242,11 @@ async function abrirMidi(archivo) {
     midiActual = { nombre: archivo.name.replace(/\.midi?$/i, ''), datos };
     const sel = $('pistaMidi'); sel.textContent = '';
     const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
-    op('todas', 'Automática (la nota más aguda de todas las pistas)');
-    datos.pistas.forEach((p, i) => op(String(i), `${p.nombre} · ${p.notas.length} notas`));
-    $('infoMidi').textContent = `«${midiActual.nombre}»: ${datos.pistas.length} pista(s), ${Math.round(datos.duracionMs / 1000)} s. La bocina toca una nota a la vez: elige la pista de la melodía y escúchala antes de subirla.`;
+    const auto = Midi.pistaMelodia(datos.pistas);
+    datos.pistas.forEach((p, i) => op(String(i), `${i === auto ? '★ ' : ''}${p.nombre} · ${p.notas.length} notas`));
+    if (datos.pistas.length > 1) op('todas', 'Todas juntas (la nota más aguda de todas)');
+    sel.value = String(auto);
+    $('infoMidi').textContent = `«${midiActual.nombre}»: ${datos.pistas.length} pista(s), ${Math.round(datos.duracionMs / 1000)} s. La bocina toca una nota a la vez. La ★ marca la pista que parece la melodía; escúchala y, si no es, prueba otra antes de subirla.`;
     $('cajaMidi').hidden = false;
     actualizarMidi();
   } catch (e) { avisar(e.message || 'No se pudo leer el MIDI.'); }
