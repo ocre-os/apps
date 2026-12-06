@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
-  <link rel="stylesheet" href="estilo.css?v=5">
+  <link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body>
   <main class="shell">
@@ -63,6 +63,15 @@
         <p id="estadoMusica" class="ayuda" role="status"></p>
       </section>
 
+      <section class="card mp3" aria-label="MP3">
+        <div class="fila"><h2>MP3</h2><label class="boton-subir sec">＋ Subir MP3<input id="archivoMp3" type="file" accept=".mp3,audio/mpeg" hidden></label></div>
+        <progress id="progresoMp3" max="100" value="0" hidden></progress>
+        <ul id="listaMp3" class="lista-mp3"></ul>
+        <label class="ctrl"><span>Graves</span><input id="graves" type="range" min="-12" max="12" step="1"><output id="gravesVal"></output></label>
+        <label class="ctrl"><span>Agudos</span><input id="agudos" type="range" min="-12" max="12" step="1"><output id="agudosVal"></output></label>
+        <p id="estadoMp3" class="ayuda" role="status"></p>
+      </section>
+
       <details class="card" id="calibracion">
         <summary>Calibración <small id="resumenCalib"></small></summary>
         <label class="ctrl"><span>Umbral</span><input id="min" type="range" min="0" max="1000" step="1"><output id="minVal"></output></label>
@@ -90,6 +99,6 @@
       <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     </div>
   </main>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

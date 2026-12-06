@@ -120,6 +120,8 @@ function pintarConfig() {
   $('min').value = umbralMinAPos(config.min);
   $('gamma').value = config.gamma;
   $('volumen').value = config.volumen ?? 60;
+  $('graves').value = config.graves ?? 0;
+  $('agudos').value = config.agudos ?? 0;
   $('secuencia').checked = !!config.secuencia;
   const sel = listaArreglo(config.lista);
   document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = sel[+cb.dataset.sel]; });
@@ -137,6 +139,9 @@ function pintarValores() {
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
   $('pruebaVal').textContent = pct(posAUmbral(+$('prueba').value));
   $('volumenVal').textContent = $('volumen').value + ' %';
+  const db = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' dB';
+  $('gravesVal').textContent = db(+$('graves').value);
+  $('agudosVal').textContent = db(+$('agudos').value);
   const seq = $('secuencia').checked;
   $('secuenciaVal').textContent = seq ? 'sí' : 'no';
   ['btnSecuencia', 'btnTodas', 'btnNinguna'].forEach((id) => { $(id).hidden = !seq; });
@@ -196,7 +201,69 @@ function pintarEstado() {
   }
 }
 
+// ---------- MP3 ----------
+let archivosMp3 = [], limiteMp3 = 0;
+const mb = (b) => (b / 1048576).toFixed(1) + ' MB';
+
+async function cargarMp3() {
+  const r = await llamar('mp3.php');
+  if (r.codigo !== 200) return;
+  archivosMp3 = r.datos.archivos || []; limiteMp3 = r.datos.limite || 0;
+  pintarListaMp3();
+}
+
+function pintarListaMp3() {
+  const ul = $('listaMp3'); ul.textContent = '';
+  if (!archivosMp3.length) { const li = document.createElement('li'); li.className = 'vacia'; li.textContent = 'Todavía no hay MP3. Sube uno con «＋ Subir MP3».'; ul.append(li); return; }
+  for (const a of archivosMp3) {
+    const li = document.createElement('li'); li.dataset.mp3 = a.id;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tocar'; b.textContent = a.nombre; b.title = 'Reproducir ' + a.nombre;
+    b.addEventListener('click', () => { pedidaCancion = null; mp3Pedido = { id: a.id, hasta: Date.now() + 8000 }; cambiar({ orden: 'mp3' + a.id }, true); pintarEstado(); });
+    const t = document.createElement('small'); t.textContent = mb(a.bytes);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'borrar'; x.textContent = '🗑'; x.setAttribute('aria-label', 'Borrar ' + a.nombre);
+    x.addEventListener('click', async () => {
+      if (!confirm(`¿Borrar «${a.nombre}»? No se puede deshacer.`)) return;
+      const r = await llamar('mp3.php', { borrar: a.id });
+      if (r.codigo === 200) { archivosMp3 = r.datos.archivos; pintarListaMp3(); } else avisar('No se pudo borrar.');
+    });
+    li.append(b, t, x); ul.append(li);
+  }
+}
+
+function subirMp3(archivo) {
+  if (!archivo) return;
+  if (limiteMp3 && archivo.size > limiteMp3) { avisar(`El archivo pesa ${mb(archivo.size)}; el máximo es ${mb(limiteMp3)}.`); return; }
+  const datos = new FormData(); datos.append('archivo', archivo);
+  const xhr = new XMLHttpRequest();
+  const barra = $('progresoMp3'); barra.hidden = false; barra.value = 0;
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable) barra.value = Math.round(e.loaded / e.total * 100); };
+  xhr.onload = () => {
+    barra.hidden = true;
+    let r = {}; try { r = JSON.parse(xhr.responseText); } catch {}
+    if (xhr.status === 200 && r.ok) { archivosMp3 = r.archivos; pintarListaMp3(); avisar('MP3 subido.'); }
+    else avisar({ muy_grande: 'El archivo es demasiado grande.', no_es_mp3: 'Ese archivo no parece un MP3.', sin_espacio: 'Ya no hay espacio: borra algún MP3.' }[r.error] || 'No se pudo subir el MP3.');
+  };
+  xhr.onerror = () => { barra.hidden = true; avisar('No se pudo subir el MP3. Revisa tu conexión.'); };
+  xhr.open('POST', API + 'mp3.php'); xhr.withCredentials = true; xhr.send(datos);
+  $('archivoMp3').value = '';
+}
+
+let mp3Pedido = null;
+function pintarMp3(ahora) {
+  let id = null, txt = '';
+  if (estado && estado.mp3 && ahora - estado.visto < 30) { id = estado.mp3; }
+  else if (mp3Pedido && Date.now() < mp3Pedido.hasta) id = mp3Pedido.id;
+  if (id) {
+    const a = archivosMp3.find((x) => x.id === id);
+    txt = (estado && estado.mp3 === id ? `Sonando: ${a ? a.nombre : 'MP3'} · ${estado.avance || 0} %` : `Iniciando ${a ? a.nombre : 'MP3'}…`);
+  }
+  if (estado && estado.version < 18) txt = 'El MP3 necesita el firmware v18.';
+  $('estadoMp3').textContent = txt;
+  document.querySelectorAll('[data-mp3]').forEach((li) => li.classList.toggle('sonando', li.dataset.mp3 === id));
+}
+
 function pintarMusica(ahora) {
+  pintarMp3(ahora);
   let n = -1, texto = '';
   if (estado && estado.cancion >= 0 && ahora < estado.visto + estado.resta + 2) {
     n = estado.cancion;
@@ -360,7 +427,10 @@ function enlazar() {
     cambiar({ orden: 'secuencia' }, true);
     pintarEstado();
   });
-  $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
+  $('graves').addEventListener('input', (e) => { config.graves = +e.target.value; pintarValores(); cambiar({ graves: config.graves }); });
+  $('agudos').addEventListener('input', (e) => { config.agudos = +e.target.value; pintarValores(); cambiar({ agudos: config.agudos }); });
+  $('archivoMp3').addEventListener('change', (e) => subirMp3(e.target.files[0]));
+  $('btnParar').addEventListener('click', () => { pedidaCancion = null; mp3Pedido = null; if (estado) estado.mp3 = ''; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
   $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });
   $('btnActualizar').addEventListener('click', () => { cambiar({ orden: 'actualizar' }, true); avisar('Orden enviada: si hay versión nueva, las series parpadearán mientras se instala.'); });
@@ -374,7 +444,7 @@ function enlazar() {
     e.preventDefault();
     $('errorClave').textContent = '';
     const r = await llamar('sesion.php', { clave: $('clave').value });
-    if (r.codigo === 200 && r.datos.ok) { $('clave').value = ''; if (await refrescar()) mostrar('panel'); }
+    if (r.codigo === 200 && r.datos.ok) { $('clave').value = ''; if (await refrescar()) { mostrar('panel'); cargarMp3(); } }
     else $('errorClave').textContent = r.codigo === 0 ? 'Sin conexión.' : 'Contraseña incorrecta.';
   });
 }
@@ -382,7 +452,7 @@ function enlazar() {
 async function iniciar() {
   enlazar();
   mostrar('ninguna');
-  if (await refrescar()) mostrar('panel');
+  if (await refrescar()) { mostrar('panel'); cargarMp3(); }
   requestAnimationFrame(cuadro);
   setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden) refrescar(); }, 4000);
   setInterval(() => { if (config) pintarEstado(); }, 1000);

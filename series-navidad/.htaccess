@@ -10,3 +10,9 @@ Options -Indexes
 <FilesMatch "^(lib|clave)\.php$">
   Require all denied
 </FilesMatch>
+
+# Subida de MP3 (hasta 25 MB). Si el hosting usa PHP-FPM se aplica .user.ini.
+<IfModule mod_php.c>
+  php_value upload_max_filesize 26M
+  php_value post_max_size 27M
+</IfModule>
