@@ -17,14 +17,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (isset($e['max']))    $c['max']    = acotar((float)$e['max'], 0.05, 1.0);
     if ($c['min'] > $c['max']) $c['min'] = $c['max'];
     if (isset($e['gamma']))  $c['gamma']  = acotar((float)$e['gamma'], 1.0, 4.0);
-    if (isset($e['durMin'])) $c['durMin'] = (int)acotar((float)$e['durMin'], 300, 30000);
-    if (isset($e['durMax'])) $c['durMax'] = (int)acotar((float)$e['durMax'], 300, 30000);
-    if ($c['durMin'] > $c['durMax']) $c['durMin'] = $c['durMax'];
+    if (isset($e['efecto']))    $c['efecto']    = (int)acotar((float)$e['efecto'], 0, 5);
+    if (array_key_exists('irregular', $e)) $c['irregular'] = (bool)$e['irregular'];
+    if (isset($e['periodo']))   $c['periodo']   = (int)acotar((float)$e['periodo'], 600, 12000);
     if (isset($e['pruebaDuty'])) {
         $d = (float)$e['pruebaDuty'];
         $seg = (int)acotar((float)($e['pruebaSeg'] ?? 20), 5, 120);
         $c['pruebaDuty']  = $d < 0 ? -1.0 : acotar($d, 0.0, 1.0);
         $c['pruebaHasta'] = $d < 0 ? 0 : time() + $seg;
+    }
+    // Órdenes a la placa (se ejecutan una sola vez; caducan en 60 s)
+    if (in_array($e['orden'] ?? '', ['reiniciar', 'actualizar'], true)) {
+        $c['orden'] = ['id' => (int)($c['orden']['id'] ?? 0) + 1, 'tipo' => $e['orden'], 'cuando' => time()];
     }
     $c['rev'] = (int)$c['rev'] + 1;
     if (!escribir_json('config.json', $c)) responder_json(['error' => 'no_se_pudo_guardar'], 500);

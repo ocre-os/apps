@@ -7,6 +7,8 @@ declare(strict_types=1);
 // Preferido: fuera de public_html. Si el hosting no lo permite (open_basedir), se usa
 // una carpeta junto a la app protegida con "Require all denied".
 define('DIR_DATOS', (function (): string {
+    $prueba = getenv('SERIES_DATOS');           // solo para pruebas locales
+    if ($prueba) { @mkdir($prueba, 0700, true); return $prueba; }
     $fuera = '/home/ocre/datos/series-navidad';
     if (@is_dir($fuera) || @mkdir($fuera, 0700, true)) return $fuera;
     $dentro = dirname(__DIR__) . '/datos';
@@ -24,10 +26,12 @@ const CONFIG_INICIAL = [
     'min'       => 0.02,   // piso (fracción del ciclo de trabajo)
     'max'       => 0.60,   // tope
     'gamma'     => 2.4,
-    'durMin'    => 2000,   // ms
-    'durMax'    => 5000,   // ms
+    'efecto'    => 0,      // 0 respiración, 1 ola, 2 vela, 3 destellos, 4 latido, 5 fijo
+    'irregular' => true,   // tiempos irregulares de la tabla
+    'periodo'   => 3500,   // ms de cada subida o bajada (velocidad)
     'pruebaDuty'  => -1.0, // < 0 = sin prueba
     'pruebaHasta' => 0,    // epoch
+    'orden'     => null,   // ['id', 'tipo' => reiniciar|actualizar, 'cuando']
 ];
 
 function asegurar_dir(): void {
