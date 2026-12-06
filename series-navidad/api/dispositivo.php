@@ -33,6 +33,7 @@ if ($version > 0 && $version < 10000) {
         'umbral'  => (int)($_GET['umbral'] ?? 0),
         'piso'    => (int)($_GET['piso'] ?? -1),
         'resta'   => (int)($_GET['resta'] ?? 0),
+        'sec'     => !empty($_GET['sec']),
     ]);
 }
 
@@ -60,6 +61,7 @@ echo 'efecto=' . (int)$c['efecto'] . "\n";
 echo 'irregular=' . ($c['irregular'] ? 1 : 0) . "\n";
 echo 'periodo=' . (int)$c['periodo'] . "\n";
 echo 'volumen=' . (int)$c['volumen'] . "\n";
+echo 'lista=' . preg_replace('/[^01]/', '', (string)$c['lista']) . "\n";
 echo 'tono=' . (int)$c['tono'] . "\n";
 echo 'sincro=' . ($c['sincro'] ? 1 : 0) . "\n";
 echo 'sens=' . (int)$c['sens'] . "\n";

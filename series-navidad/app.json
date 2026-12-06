@@ -1,11 +1,11 @@
 {
   "$comentario": "Ficha de la app para el portal (ver README.md).",
   "nombre": "Series navideñas",
-  "descripcion": "Control remoto del módulo ESP32 de las series: efectos, brillo, canciones y actualizaciones.",
+  "descripcion": "Control remoto del módulo ESP32 de las series: efectos, brillo, 15 canciones en secuencia y actualizaciones.",
   "seccion": "hogar",
   "orden": 10,
   "icono": "luces",
-  "version": "Firmware v16",
+  "version": "Firmware v17",
   "etiquetas": [
     "ESP32-S3 · 3 series",
     "Privado · con contraseña"

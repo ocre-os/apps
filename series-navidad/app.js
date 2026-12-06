@@ -7,7 +7,23 @@
 const $ = (id) => document.getElementById(id);
 const API = 'api/';
 const EFECTOS = ['Respiración', 'Ola', 'Vela', 'Destellos', 'Latido', 'Fijo'];
-const CANCIONES = ['Jingle Bells', 'We Wish You a Merry Christmas', 'Noche de paz', 'Deck the Halls', 'Joy to the World'];
+// Mismo orden que el firmware (v17+). Las 5 primeras existen desde la v12.
+const CANCIONES = ['Jingle Bells', 'We Wish You a Merry Christmas', 'Noche de paz', 'Deck the Halls', 'Joy to the World',
+  'Greensleeves', 'Canon en Re', 'Para Elisa', 'Himno de la alegría', 'Canción de cuna de Brahms',
+  'El lago de los cisnes', 'Danubio azul', 'Gymnopédie n.º 1', 'Minueto en Sol', 'Jesús, alegría de los hombres'];
+const listaArreglo = (txt) => CANCIONES.map((_, i) => (txt || '').charAt(i) !== '0');
+const listaTexto = (arr) => arr.map((x) => (x ? '1' : '0')).join('');
+
+function armarCanciones() {
+  const cont = $('canciones');
+  CANCIONES.forEach((nombre, i) => {
+    const fila = document.createElement('div'); fila.className = 'cancion'; fila.dataset.fila = i;
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.sel = i; cb.hidden = true;
+    cb.setAttribute('aria-label', 'Incluir ' + nombre + ' en la secuencia');
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.cancion = i; b.textContent = nombre; b.title = nombre;
+    fila.append(cb, b); cont.append(fila);
+  });
+}
 let pedidaCancion = null;   // { n, hasta } mientras la placa confirma
 const P_MIN = 600, P_MAX = 12000;
 
@@ -104,6 +120,9 @@ function pintarConfig() {
   $('min').value = umbralMinAPos(config.min);
   $('gamma').value = config.gamma;
   $('volumen').value = config.volumen ?? 60;
+  $('secuencia').checked = !!config.secuencia;
+  const sel = listaArreglo(config.lista);
+  document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = sel[+cb.dataset.sel]; });
   $('tono').value = config.tono ?? 0;
 
   pintarValores();
@@ -118,6 +137,16 @@ function pintarValores() {
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
   $('pruebaVal').textContent = pct(posAUmbral(+$('prueba').value));
   $('volumenVal').textContent = $('volumen').value + ' %';
+  const seq = $('secuencia').checked;
+  $('secuenciaVal').textContent = seq ? 'sí' : 'no';
+  ['btnSecuencia', 'btnTodas', 'btnNinguna'].forEach((id) => { $(id).hidden = !seq; });
+  document.querySelectorAll('[data-sel]').forEach((cb) => {
+    cb.hidden = !seq;
+    cb.closest('.cancion').classList.toggle('fuera', seq && !cb.checked);
+  });
+  const nSel = [...document.querySelectorAll('[data-sel]')].filter((cb) => cb.checked).length;
+  $('btnSecuencia').textContent = `▶ Reproducir selección (${nSel})`;
+  $('btnSecuencia').disabled = nSel === 0;
 
   const t = +$('tono').value;
   $('tonoVal').textContent = t === 0 ? 'normal' : (t > 0 ? '+' : '−') + Math.abs(t);
@@ -171,14 +200,15 @@ function pintarMusica(ahora) {
   let n = -1, texto = '';
   if (estado && estado.cancion >= 0 && ahora < estado.visto + estado.resta + 2) {
     n = estado.cancion;
-    texto = `Sonando: ${CANCIONES[n]} · quedan ${Math.max(0, Math.round(estado.visto + estado.resta - ahora))} s`;
+    texto = (estado.sec ? 'Secuencia · ' : '') + `Sonando: ${CANCIONES[n] || 'canción ' + (n + 1)} · quedan ${Math.max(0, Math.round(estado.visto + estado.resta - ahora))} s`;
   } else if (pedidaCancion && Date.now() < pedidaCancion.hasta) {
     n = pedidaCancion.n; texto = `Iniciando ${CANCIONES[n]}…`;
   }
   if (estado && estado.version < 12 && !texto) texto = 'La música necesita el firmware v12.';
   else if (estado && estado.version < 13 && !texto && config && config.tono) texto = 'El tono necesita el firmware v13.';
   $('estadoMusica').textContent = texto;
-  document.querySelectorAll('[data-cancion]').forEach((b) => b.classList.toggle('sonando', +b.dataset.cancion === n));
+  document.querySelectorAll('[data-fila]').forEach((f) => f.classList.toggle('sonando', +f.dataset.fila === n));
+  if (estado && estado.version < 17 && !texto) texto = 'Las canciones 6 a 15 y la secuencia necesitan el firmware v17.';
 }
 
 function formatoTiempo(s) {
@@ -284,6 +314,7 @@ function cuadro(ahora) {
 // ---------- Eventos ----------
 
 function enlazar() {
+  armarCanciones();
   $('encendido').addEventListener('change', (e) => { config.encendido = e.target.checked; cambiar({ encendido: e.target.checked }, true); });
   document.querySelectorAll('.foco').forEach((b) => b.addEventListener('click', () => {
     const activo = b.getAttribute('aria-pressed') !== 'true';
@@ -317,6 +348,18 @@ function enlazar() {
     cambiar({ orden: 'tocar' + n }, true);
     pintarEstado();
   }));
+  $('secuencia').addEventListener('change', (e) => { config.secuencia = e.target.checked; pintarValores(); cambiar({ secuencia: config.secuencia }, true); });
+  const guardarLista = () => { const arr = [...document.querySelectorAll('[data-sel]')].sort((a, b) => a.dataset.sel - b.dataset.sel).map((cb) => cb.checked); config.lista = listaTexto(arr); pintarValores(); cambiar({ lista: config.lista }); };
+  document.querySelectorAll('[data-sel]').forEach((cb) => cb.addEventListener('change', guardarLista));
+  $('btnTodas').addEventListener('click', () => { document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = true; }); guardarLista(); });
+  $('btnNinguna').addEventListener('click', () => { document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = false; }); guardarLista(); });
+  $('btnSecuencia').addEventListener('click', () => {
+    const primera = [...document.querySelectorAll('[data-sel]')].find((cb) => cb.checked);
+    if (!primera) return;
+    pedidaCancion = { n: +primera.dataset.sel, hasta: Date.now() + 6000 };
+    cambiar({ orden: 'secuencia' }, true);
+    pintarEstado();
+  });
   $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
   $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });

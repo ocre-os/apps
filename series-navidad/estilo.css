@@ -66,10 +66,13 @@ canvas{width:100%;height:auto;background:#0d0905;border-radius:10px;border:1px s
 @media (prefers-reduced-motion:reduce){.foco i{transition:none}}
 
 /* Música */
-.canciones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
-.canciones button{background:#2a1f15;color:var(--txt);border:1px solid var(--line);font-weight:500;font-size:13px;padding:8px 6px;text-align:left}
-.canciones button::before{content:"♪ ";color:var(--warm)}
-.canciones button.sonando{border-color:var(--warm);color:var(--warm);background:#2c1f12}
-.canciones .parar{color:var(--sub);text-align:center}
-.canciones .parar::before{content:""}
-.musica .ayuda{margin:2px 0 0;min-height:1.2em}
+.canciones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}
+.cancion{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:#2a1f15;overflow:hidden}
+.cancion input{margin:0 0 0 8px;align-self:center;flex:none}
+.cancion button{flex:1;min-width:0;background:transparent;color:var(--txt);font-weight:500;font-size:13px;padding:8px 6px;text-align:left;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cancion button::before{content:"♪ ";color:var(--warm)}
+.cancion.sonando{border-color:var(--warm);background:#2c1f12}
+.cancion.sonando button{color:var(--warm)}
+.cancion.fuera{opacity:.45}
+.musica-botones{margin-top:0}
+.musica .ayuda{margin:6px 0 0;min-height:1.2em}
