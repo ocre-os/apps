@@ -31,6 +31,7 @@ if ($version > 0 && $version < 10000) {
         'pico'    => (int)($_GET['pico'] ?? 0),
         'golpes'  => (int)($_GET['golpes'] ?? 0),
         'umbral'  => (int)($_GET['umbral'] ?? 0),
+        'piso'    => (int)($_GET['piso'] ?? -1),
         'resta'   => (int)($_GET['resta'] ?? 0),
     ]);
 }

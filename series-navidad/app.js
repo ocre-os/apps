@@ -169,8 +169,10 @@ function pintarEstado() {
   }
 }
 
-// Medidor del micrófono: escala de 0 a 400 cuentas del ADC.
-const ESCALA_MIC = 400;
+// Medidor del micrófono en escala logarítmica (de 1 a 1000 cuentas del ADC),
+// para que los sonidos suaves también muevan la barra. Desde la v15 la placa
+// reporta los valores multiplicados por 10.
+const posMedidor = (cuentas) => Math.max(0, Math.min(100, 100 * Math.log10(1 + Math.max(0, cuentas)) / 3));
 let golpesAntes = null, medidorHasta = 0;
 function pintarSincro(ahora) {
   const viejo = !estado || estado.version < 14;
@@ -179,13 +181,16 @@ function pintarSincro(ahora) {
   let txt = '';
   if (viejo) txt = 'Necesita el firmware v14 y el micrófono conectado.';
   else if (abierto && estado.nivel >= 0) {
-    $('barraNivel').style.width = Math.min(100, estado.nivel / ESCALA_MIC * 100) + '%';
-    $('marcaUmbral').style.left = Math.min(100, estado.umbral / ESCALA_MIC * 100) + '%';
+    const k = estado.version >= 15 ? 10 : 1;
+    const nivel = estado.nivel / k, umbral = estado.umbral / k;
+    $('barraNivel').style.width = posMedidor(nivel) + '%';
+    $('marcaUmbral').style.left = posMedidor(umbral) + '%';
     if (golpesAntes !== null && estado.golpes !== golpesAntes) {
       $('golpe').classList.add('on'); setTimeout(() => $('golpe').classList.remove('on'), 180);
     }
     golpesAntes = estado.golpes;
-    txt = estado.nivel > estado.umbral ? 'Escuchando música.' : 'Silencio o música muy baja: sube la sensibilidad o gira el potenciómetro.';
+    txt = (nivel > umbral ? 'Escuchando música.' : 'Silencio o música muy baja: sube la sensibilidad o gira el potenciómetro.')
+      + ` (nivel ${nivel.toFixed(1)} · umbral ${umbral.toFixed(1)}` + (estado.piso >= 0 && k === 10 ? ` · ruido ${(estado.piso / 10).toFixed(1)})` : ')');
   } else if (!abierto) txt = 'Mueve la sensibilidad para ver el nivel del micrófono.';
   $('estadoSincro').textContent = txt;
 }
@@ -370,11 +375,13 @@ function enlazar() {
 async function iniciar() {
   enlazar();
   mostrar('ninguna');
-  if (await refrescar()) mostrar('panel');
+  if (await refrescar()) { mostrar('panel'); if (config.sincro) abrirMedidor(); }
   requestAnimationFrame(cuadro);
   setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden && Date.now() > medidorHasta) refrescar(); }, 4000);
   setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden && Date.now() < medidorHasta) refrescar(); }, 700);
   setInterval(() => { if (config) pintarEstado(); }, 1000);
+  // Con «Sincronizar» encendido y el panel a la vista, el medidor se mantiene abierto.
+  setInterval(() => { if (config && config.sincro && !$('vistaPanel').hidden && !document.hidden) abrirMedidor(); }, 20000);
 }
 
 iniciar();
