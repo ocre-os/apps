@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#120d08">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Series navideñas · Control</title>
+  <link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div><p class="over">OCRE · ESP32-S3</p><h1>Series navideñas</h1></div>
+      <span id="estadoPlaca" class="pill desconocido" title="Estado de la placa">Sin datos</span>
+    </header>
+
+    <section id="vistaClave" class="card" hidden>
+      <h2>Acceso</h2>
+      <form id="formClave">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" autocomplete="current-password" required>
+        <button type="submit">Entrar</button>
+        <p id="errorClave" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <div id="vistaPanel" hidden>
+      <section class="card">
+        <div class="fila">
+          <h2>Encendido</h2>
+          <label class="switch"><input id="encendido" type="checkbox"><span></span></label>
+        </div>
+        <div class="canales">
+          <label><input type="checkbox" data-canal="0"> Serie 1 <small>GPIO 8</small></label>
+          <label><input type="checkbox" data-canal="1"> Serie 2 <small>GPIO 9</small></label>
+          <label><input type="checkbox" data-canal="2"> Serie 3 <small>GPIO 10</small></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Curva de brillo</h2>
+        <div class="ctrl">
+          <label for="min">Umbral mínimo <output id="minVal"></output></label>
+          <input id="min" type="range" min="0" max="0.30" step="0.005">
+          <p class="ayuda">Brillo donde termina el desvanecido. Súbelo si las series «se apagan de golpe» al final.</p>
+        </div>
+        <div class="ctrl">
+          <label for="max">Brillo máximo <output id="maxVal"></output></label>
+          <input id="max" type="range" min="0.05" max="1" step="0.01">
+        </div>
+        <div class="ctrl">
+          <label for="gamma">Curva (gamma) <output id="gammaVal"></output></label>
+          <input id="gamma" type="range" min="1" max="4" step="0.1">
+          <p class="ayuda">1 = lineal. Valores altos pasan más tiempo en la zona tenue.</p>
+        </div>
+        <canvas id="grafica" width="600" height="160" aria-label="Forma de la curva de brillo"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>Tiempo de cada desvanecido</h2>
+        <div class="ctrl">
+          <label for="durMin">Más rápido <output id="durMinVal"></output></label>
+          <input id="durMin" type="range" min="500" max="10000" step="100">
+        </div>
+        <div class="ctrl">
+          <label for="durMax">Más lento <output id="durMaxVal"></output></label>
+          <input id="durMax" type="range" min="500" max="15000" step="100">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Prueba de brillo fijo</h2>
+        <p class="ayuda">Deja las 3 series en un brillo fijo unos segundos para encontrar el umbral donde empiezan a encender.</p>
+        <div class="ctrl">
+          <label for="prueba">Brillo de prueba <output id="pruebaVal"></output></label>
+          <input id="prueba" type="range" min="0" max="0.30" step="0.005" value="0.03">
+        </div>
+        <div class="botones">
+          <button id="btnProbar" type="button">Probar 30 s</button>
+          <button id="btnUsarUmbral" type="button" class="sec">Usar como umbral</button>
+          <button id="btnTerminar" type="button" class="sec">Terminar prueba</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="fila"><h2>Placa</h2><button id="btnSalir" type="button" class="sec chico">Salir</button></div>
+        <dl id="datosPlaca" class="datos"></dl>
+        <p id="aviso" class="ayuda" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
