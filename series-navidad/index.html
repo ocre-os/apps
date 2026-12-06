@@ -59,16 +59,17 @@
           <button type="button" id="btnParar" class="parar">■ Parar</button>
         </div>
         <label class="ctrl"><span>Volumen</span><input id="volumen" type="range" min="0" max="100" step="5"><output id="volumenVal"></output></label>
+        <label class="ctrl"><span>Tono</span><input id="tono" type="range" min="-12" max="12" step="1"><output id="tonoVal"></output></label>
         <p id="estadoMusica" class="ayuda" role="status"></p>
       </section>
 
       <details class="card" id="calibracion">
         <summary>Calibración <small id="resumenCalib"></small></summary>
-        <label class="ctrl"><span>Umbral</span><input id="min" type="range" min="0" max="0.30" step="0.005"><output id="minVal"></output></label>
+        <label class="ctrl"><span>Umbral</span><input id="min" type="range" min="0" max="1000" step="1"><output id="minVal"></output></label>
         <label class="ctrl"><span>Curva</span><input id="gamma" type="range" min="1" max="4" step="0.1"><output id="gammaVal"></output></label>
         <canvas id="grafica" width="600" height="120" aria-label="Forma de la curva de brillo"></canvas>
         <p class="ayuda">Umbral: brillo más bajo al que llegan los efectos. Búscalo con la prueba: el valor más bajo donde las tres series se ven tenues pero estables.</p>
-        <label class="ctrl"><span>Prueba</span><input id="prueba" type="range" min="0" max="0.30" step="0.005" value="0.03"><output id="pruebaVal"></output></label>
+        <label class="ctrl"><span>Prueba</span><input id="prueba" type="range" min="0" max="1000" step="1" value="464"><output id="pruebaVal"></output></label>
         <div class="botones">
           <button id="btnProbar" type="button">Probar 30 s</button>
           <button id="btnUsarUmbral" type="button" class="sec">Usar como umbral</button>
@@ -89,6 +90,6 @@
       <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     </div>
   </main>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -81,7 +81,12 @@ function avisar(texto) {
   temporizadorAviso = setTimeout(() => { $('aviso').textContent = ''; }, 4000);
 }
 
-const pct = (v) => Math.round(v * 1000) / 10 + ' %';
+const pct = (v) => (v < 0.01 ? (v * 100).toFixed(2) : (Math.round(v * 1000) / 10).toString()) + ' %';
+// Umbral y prueba: control no lineal (cúbico). Abajo gradúa muy fino
+// (pasos de centésimas de %), arriba avanza más rápido hasta 30 %.
+const U_MAX = 0.30;
+const posAUmbral = (p) => Math.round(U_MAX * Math.pow(p / 1000, 3) * 1e5) / 1e5;
+const umbralAPos = (u) => Math.round(1000 * Math.cbrt(Math.max(0, u) / U_MAX));
 const velocidadAPeriodo = (v) => Math.round(P_MAX * Math.pow(P_MIN / P_MAX, v / 100));
 const periodoAVelocidad = (p) => Math.round(100 * Math.log(p / P_MAX) / Math.log(P_MIN / P_MAX));
 
@@ -93,9 +98,10 @@ function pintarConfig() {
   $('max').value = config.max;
   $('velocidad').value = periodoAVelocidad(config.periodo);
   $('irregular').checked = !!config.irregular;
-  $('min').value = config.min;
+  $('min').value = umbralAPos(config.min);
   $('gamma').value = config.gamma;
   $('volumen').value = config.volumen ?? 60;
+  $('tono').value = config.tono ?? 0;
   pintarValores();
 }
 
@@ -104,13 +110,16 @@ function pintarValores() {
   $('maxVal').textContent = pct(+$('max').value);
   $('velocidadVal').textContent = (velocidadAPeriodo(+$('velocidad').value) / 1000).toFixed(1) + ' s';
   $('irregularVal').textContent = $('irregular').checked ? 'sí' : 'no';
-  $('minVal').textContent = pct(+$('min').value);
+  $('minVal').textContent = pct(posAUmbral(+$('min').value));
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
-  $('pruebaVal').textContent = pct(+$('prueba').value);
+  $('pruebaVal').textContent = pct(posAUmbral(+$('prueba').value));
   $('volumenVal').textContent = $('volumen').value + ' %';
+  const t = +$('tono').value;
+  $('tonoVal').textContent = t === 0 ? 'normal' : (t > 0 ? '+' : '−') + Math.abs(t);
+  $('tono').title = 'Semitonos (12 = una octava)';
   $('ctrlVelocidad').hidden = ef === 5;
   $('ctrlIrregular').hidden = ef === 2 || ef === 3 || ef === 5;   // vela y destellos ya son irregulares
-  $('resumenCalib').textContent = 'umbral ' + pct(+$('min').value);
+  $('resumenCalib').textContent = 'umbral ' + pct(posAUmbral(+$('min').value));
   dibujarCurva();
 }
 
@@ -161,6 +170,7 @@ function pintarMusica(ahora) {
     n = pedidaCancion.n; texto = `Iniciando ${CANCIONES[n]}…`;
   }
   if (estado && estado.version < 12 && !texto) texto = 'La música necesita el firmware v12.';
+  else if (estado && estado.version < 13 && !texto && config && config.tono) texto = 'El tono necesita el firmware v13.';
   $('estadoMusica').textContent = texto;
   document.querySelectorAll('[data-cancion]').forEach((b) => b.classList.toggle('sonando', +b.dataset.cancion === n));
 }
@@ -174,7 +184,7 @@ function formatoTiempo(s) {
 function dibujarCurva() {
   const c = $('grafica'), g = c.getContext('2d');
   const W = c.width, H = c.height, m = 10;
-  const min = +$('min').value, max = +$('max').value, gamma = +$('gamma').value;
+  const min = posAUmbral(+$('min').value), max = +$('max').value, gamma = +$('gamma').value;
   g.clearRect(0, 0, W, H);
   g.strokeStyle = '#3a2c1e'; g.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const y = m + (H - 2 * m) * i / 4; g.beginPath(); g.moveTo(m, y); g.lineTo(W - m, y); g.stroke(); }
@@ -285,13 +295,13 @@ function enlazar() {
   $('max').addEventListener('input', (e) => { config.max = +e.target.value; pintarValores(); cambiar({ max: config.max }); });
   $('velocidad').addEventListener('input', (e) => { config.periodo = velocidadAPeriodo(+e.target.value); pintarValores(); cambiar({ periodo: config.periodo }); });
   $('irregular').addEventListener('change', (e) => { config.irregular = e.target.checked; pintarValores(); cambiar({ irregular: config.irregular }, true); });
-  $('min').addEventListener('input', (e) => { config.min = +e.target.value; pintarValores(); cambiar({ min: config.min }); });
+  $('min').addEventListener('input', (e) => { config.min = posAUmbral(+e.target.value); pintarValores(); cambiar({ min: config.min }); });
   $('gamma').addEventListener('input', (e) => { config.gamma = +e.target.value; pintarValores(); cambiar({ gamma: config.gamma }); });
   $('prueba').addEventListener('input', pintarValores);
-  $('btnProbar').addEventListener('click', () => cambiar({ pruebaDuty: +$('prueba').value, pruebaSeg: 30 }, true));
+  $('btnProbar').addEventListener('click', () => cambiar({ pruebaDuty: posAUmbral(+$('prueba').value), pruebaSeg: 30 }, true));
   $('btnTerminar').addEventListener('click', () => cambiar({ pruebaDuty: -1 }, true));
   $('btnUsarUmbral').addEventListener('click', () => {
-    $('min').value = $('prueba').value; config.min = +$('min').value; pintarValores();
+    $('min').value = $('prueba').value; config.min = posAUmbral(+$('prueba').value); pintarValores();
     cambiar({ min: config.min, pruebaDuty: -1 }, true);
     avisar('Umbral guardado: ' + pct(config.min));
   });
@@ -302,6 +312,7 @@ function enlazar() {
     pintarEstado();
   }));
   $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
+  $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });
   $('btnActualizar').addEventListener('click', () => { cambiar({ orden: 'actualizar' }, true); avisar('Orden enviada: si hay versión nueva, las series parpadearán mientras se instala.'); });
   $('btnReiniciar').addEventListener('click', () => {

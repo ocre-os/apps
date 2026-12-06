@@ -30,6 +30,7 @@ const CONFIG_INICIAL = [
     'irregular' => true,   // tiempos irregulares de la tabla
     'periodo'   => 3500,   // ms de cada subida o bajada (velocidad)
     'volumen'   => 60,     // 0..100, bocina
+    'tono'      => 0,      // semitonos -12..+12 para las canciones
     'pruebaDuty'  => -1.0, // < 0 = sin prueba
     'pruebaHasta' => 0,    // epoch
     'orden'     => null,   // ['id', 'tipo' => reiniciar|actualizar, 'cuando']
