@@ -13,7 +13,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (isset($e['canales']) && is_array($e['canales'])) {
         $c['canales'] = array_map(fn($x) => (bool)$x, array_slice(array_pad($e['canales'], 3, true), 0, 3));
     }
-    if (isset($e['min']))    $c['min']    = acotar((float)$e['min'], 0.0, 0.30);
+    if (isset($e['min']))    $c['min']    = acotar((float)$e['min'], 0.0007, 0.30);   // umbral mínimo 0.07 %
     if (isset($e['max']))    $c['max']    = acotar((float)$e['max'], 0.05, 1.0);
     if ($c['min'] > $c['max']) $c['min'] = $c['max'];
     if (isset($e['gamma']))  $c['gamma']  = acotar((float)$e['gamma'], 1.0, 4.0);
