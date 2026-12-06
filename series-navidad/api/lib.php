@@ -31,6 +31,9 @@ const CONFIG_INICIAL = [
     'periodo'   => 3500,   // ms de cada subida o bajada (velocidad)
     'volumen'   => 60,     // 0..100, bocina
     'tono'      => 0,      // semitonos -12..+12 para las canciones
+    'sincro'    => false,  // el efecto sigue la música del micrófono
+    'sens'      => 60,     // sensibilidad del micrófono 0..100
+    'medirHasta'=> 0,      // epoch: hasta cuándo la placa reporta el nivel seguido
     'pruebaDuty'  => -1.0, // < 0 = sin prueba
     'pruebaHasta' => 0,    // epoch
     'orden'     => null,   // ['id', 'tipo' => reiniciar|actualizar, 'cuando']

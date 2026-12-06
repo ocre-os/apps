@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
-  <link rel="stylesheet" href="estilo.css?v=3">
+  <link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
   <main class="shell">
@@ -47,6 +47,16 @@
         <label class="ctrl"><span>Brillo</span><input id="max" type="range" min="0.05" max="1" step="0.01"><output id="maxVal"></output></label>
         <label class="ctrl" id="ctrlVelocidad"><span>Velocidad</span><input id="velocidad" type="range" min="0" max="100" step="1"><output id="velocidadVal"></output></label>
         <div class="ctrl" id="ctrlIrregular"><span>Irregular</span><label class="switch chico"><input id="irregular" type="checkbox" aria-label="Ritmo irregular"><span></span></label><output id="irregularVal"></output></div>
+      </section>
+
+      <section class="card sincro" aria-label="Sincronizar con la música">
+        <div class="ctrl"><span>Sincronizar</span><label class="switch chico"><input id="sincro" type="checkbox" aria-label="Sincronizar el efecto con la música"><span></span></label><output id="sincroVal"></output></div>
+        <label class="ctrl"><span>Sensibilidad</span><input id="sens" type="range" min="0" max="100" step="1"><output id="sensVal"></output></label>
+        <div class="medidor" id="medidor" hidden>
+          <div class="barra" aria-hidden="true"><i id="barraNivel"></i><b id="marcaUmbral"></b></div>
+          <span id="golpe" class="golpe" aria-hidden="true">●</span>
+        </div>
+        <p id="estadoSincro" class="ayuda" role="status"></p>
       </section>
 
       <section class="card musica" aria-label="Música">
@@ -90,6 +100,6 @@
       <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     </div>
   </main>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
