@@ -27,12 +27,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $c['pruebaHasta'] = $d < 0 ? 0 : time() + $seg;
     }
     // Órdenes a la placa (se ejecutan una sola vez; caducan en 60 s)
-    if (array_key_exists('sincro', $e)) $c['sincro'] = (bool)$e['sincro'];
-    if (isset($e['sens']))      $c['sens']      = (int)acotar((float)$e['sens'], 0, 100);
-    if (isset($e['medir']))     $c['medirHasta'] = $e['medir'] ? time() + 90 : 0;   // medidor del panel (90 s)
+    // El micrófono se retiró (diciembre 2026): la sincronía y el medidor quedan apagados.
+    $c['sincro'] = false;
+    $c['medirHasta'] = 0;
     if (isset($e['tono']))      $c['tono']      = (int)acotar((float)$e['tono'], -12, 12);
     if (isset($e['volumen']))   $c['volumen']   = (int)acotar((float)$e['volumen'], 0, 100);
-    $ordenes = ['reiniciar', 'actualizar', 'parar', 'tocar0', 'tocar1', 'tocar2', 'tocar3', 'tocar4'];
+    if (array_key_exists('secuencia', $e)) $c['secuencia'] = (bool)$e['secuencia'];
+    if (isset($e['lista']) && is_string($e['lista'])) $c['lista'] = substr(preg_replace('/[^01]/', '', $e['lista']), 0, 16);
+    $ordenes = array_merge(['reiniciar', 'actualizar', 'parar', 'secuencia'], array_map(fn($i) => "tocar$i", range(0, 14)));
     if (in_array($e['orden'] ?? '', $ordenes, true)) {
         $c['orden'] = ['id' => (int)($c['orden']['id'] ?? 0) + 1, 'tipo' => $e['orden'], 'cuando' => time()];
     }

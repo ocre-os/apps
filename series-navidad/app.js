@@ -7,7 +7,23 @@
 const $ = (id) => document.getElementById(id);
 const API = 'api/';
 const EFECTOS = ['Respiración', 'Ola', 'Vela', 'Destellos', 'Latido', 'Fijo'];
-const CANCIONES = ['Jingle Bells', 'We Wish You a Merry Christmas', 'Noche de paz', 'Deck the Halls', 'Joy to the World'];
+// Mismo orden que el firmware (v17+). Las 5 primeras existen desde la v12.
+const CANCIONES = ['Jingle Bells', 'We Wish You a Merry Christmas', 'Noche de paz', 'Deck the Halls', 'Joy to the World',
+  'Greensleeves', 'Canon en Re', 'Para Elisa', 'Himno de la alegría', 'Canción de cuna de Brahms',
+  'El lago de los cisnes', 'Danubio azul', 'Gymnopédie n.º 1', 'Minueto en Sol', 'Jesús, alegría de los hombres'];
+const listaArreglo = (txt) => CANCIONES.map((_, i) => (txt || '').charAt(i) !== '0');
+const listaTexto = (arr) => arr.map((x) => (x ? '1' : '0')).join('');
+
+function armarCanciones() {
+  const cont = $('canciones');
+  CANCIONES.forEach((nombre, i) => {
+    const fila = document.createElement('div'); fila.className = 'cancion'; fila.dataset.fila = i;
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.sel = i; cb.hidden = true;
+    cb.setAttribute('aria-label', 'Incluir ' + nombre + ' en la secuencia');
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.cancion = i; b.textContent = nombre; b.title = nombre;
+    fila.append(cb, b); cont.append(fila);
+  });
+}
 let pedidaCancion = null;   // { n, hasta } mientras la placa confirma
 const P_MIN = 600, P_MAX = 12000;
 
@@ -104,9 +120,11 @@ function pintarConfig() {
   $('min').value = umbralMinAPos(config.min);
   $('gamma').value = config.gamma;
   $('volumen').value = config.volumen ?? 60;
+  $('secuencia').checked = !!config.secuencia;
+  const sel = listaArreglo(config.lista);
+  document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = sel[+cb.dataset.sel]; });
   $('tono').value = config.tono ?? 0;
-  $('sincro').checked = !!config.sincro;
-  $('sens').value = config.sens ?? 60;
+
   pintarValores();
 }
 
@@ -119,8 +137,17 @@ function pintarValores() {
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
   $('pruebaVal').textContent = pct(posAUmbral(+$('prueba').value));
   $('volumenVal').textContent = $('volumen').value + ' %';
-  $('sincroVal').textContent = $('sincro').checked ? 'sí' : 'no';
-  $('sensVal').textContent = $('sens').value + ' %';
+  const seq = $('secuencia').checked;
+  $('secuenciaVal').textContent = seq ? 'sí' : 'no';
+  ['btnSecuencia', 'btnTodas', 'btnNinguna'].forEach((id) => { $(id).hidden = !seq; });
+  document.querySelectorAll('[data-sel]').forEach((cb) => {
+    cb.hidden = !seq;
+    cb.closest('.cancion').classList.toggle('fuera', seq && !cb.checked);
+  });
+  const nSel = [...document.querySelectorAll('[data-sel]')].filter((cb) => cb.checked).length;
+  $('btnSecuencia').textContent = `▶ Reproducir selección (${nSel})`;
+  $('btnSecuencia').disabled = nSel === 0;
+
   const t = +$('tono').value;
   $('tonoVal').textContent = t === 0 ? 'normal' : (t > 0 ? '+' : '−') + Math.abs(t);
   $('tono').title = 'Semitonos (12 = una octava)';
@@ -140,7 +167,7 @@ function pintarEstado() {
   $('btnTerminar').hidden = !(resta > 0);
 
   pintarMusica(ahora);
-  pintarSincro(ahora);
+
   if (!estado || !estado.visto) {
     pill.className = 'pill desconocido'; pill.textContent = 'Sin reporte';
     $('resumenPlaca').textContent = 'sin reporte';
@@ -169,50 +196,19 @@ function pintarEstado() {
   }
 }
 
-// Medidor del micrófono en escala logarítmica (de 1 a 1000 cuentas del ADC),
-// para que los sonidos suaves también muevan la barra. Desde la v15 la placa
-// reporta los valores multiplicados por 10.
-const posMedidor = (cuentas) => Math.max(0, Math.min(100, 100 * Math.log10(1 + Math.max(0, cuentas)) / 3));
-let golpesAntes = null, medidorHasta = 0;
-function pintarSincro(ahora) {
-  const viejo = !estado || estado.version < 14;
-  const abierto = Date.now() < medidorHasta;
-  $('medidor').hidden = !abierto || viejo;
-  let txt = '';
-  if (viejo) txt = 'Necesita el firmware v14 y el micrófono conectado.';
-  else if (abierto && estado.nivel >= 0) {
-    const k = estado.version >= 15 ? 10 : 1;
-    const nivel = estado.nivel / k, umbral = estado.umbral / k;
-    $('barraNivel').style.width = posMedidor(nivel) + '%';
-    $('marcaUmbral').style.left = posMedidor(umbral) + '%';
-    if (golpesAntes !== null && estado.golpes !== golpesAntes) {
-      $('golpe').classList.add('on'); setTimeout(() => $('golpe').classList.remove('on'), 180);
-    }
-    golpesAntes = estado.golpes;
-    txt = (nivel > umbral ? 'Escuchando música.' : 'Silencio o música muy baja: sube la sensibilidad o gira el potenciómetro.')
-      + ` (nivel ${nivel.toFixed(1)} · umbral ${umbral.toFixed(1)}` + (estado.piso >= 0 && k === 10 ? ` · ruido ${(estado.piso / 10).toFixed(1)})` : ')');
-  } else if (!abierto) txt = 'Mueve la sensibilidad para ver el nivel del micrófono.';
-  $('estadoSincro').textContent = txt;
-}
-
-function abrirMedidor() {
-  // Pide a la placa reportar el nivel seguido durante 90 s y consulta más rápido.
-  if (Date.now() > medidorHasta - 60000) cambiar({ medir: 1 }, true);
-  medidorHasta = Date.now() + 90000;
-}
-
 function pintarMusica(ahora) {
   let n = -1, texto = '';
   if (estado && estado.cancion >= 0 && ahora < estado.visto + estado.resta + 2) {
     n = estado.cancion;
-    texto = `Sonando: ${CANCIONES[n]} · quedan ${Math.max(0, Math.round(estado.visto + estado.resta - ahora))} s`;
+    texto = (estado.sec ? 'Secuencia · ' : '') + `Sonando: ${CANCIONES[n] || 'canción ' + (n + 1)} · quedan ${Math.max(0, Math.round(estado.visto + estado.resta - ahora))} s`;
   } else if (pedidaCancion && Date.now() < pedidaCancion.hasta) {
     n = pedidaCancion.n; texto = `Iniciando ${CANCIONES[n]}…`;
   }
   if (estado && estado.version < 12 && !texto) texto = 'La música necesita el firmware v12.';
   else if (estado && estado.version < 13 && !texto && config && config.tono) texto = 'El tono necesita el firmware v13.';
   $('estadoMusica').textContent = texto;
-  document.querySelectorAll('[data-cancion]').forEach((b) => b.classList.toggle('sonando', +b.dataset.cancion === n));
+  document.querySelectorAll('[data-fila]').forEach((f) => f.classList.toggle('sonando', +f.dataset.fila === n));
+  if (estado && estado.version < 17 && !texto) texto = 'Las canciones 6 a 15 y la secuencia necesitan el firmware v17.';
 }
 
 function formatoTiempo(s) {
@@ -318,6 +314,7 @@ function cuadro(ahora) {
 // ---------- Eventos ----------
 
 function enlazar() {
+  armarCanciones();
   $('encendido').addEventListener('change', (e) => { config.encendido = e.target.checked; cambiar({ encendido: e.target.checked }, true); });
   document.querySelectorAll('.foco').forEach((b) => b.addEventListener('click', () => {
     const activo = b.getAttribute('aria-pressed') !== 'true';
@@ -351,9 +348,19 @@ function enlazar() {
     cambiar({ orden: 'tocar' + n }, true);
     pintarEstado();
   }));
+  $('secuencia').addEventListener('change', (e) => { config.secuencia = e.target.checked; pintarValores(); cambiar({ secuencia: config.secuencia }, true); });
+  const guardarLista = () => { const arr = [...document.querySelectorAll('[data-sel]')].sort((a, b) => a.dataset.sel - b.dataset.sel).map((cb) => cb.checked); config.lista = listaTexto(arr); pintarValores(); cambiar({ lista: config.lista }); };
+  document.querySelectorAll('[data-sel]').forEach((cb) => cb.addEventListener('change', guardarLista));
+  $('btnTodas').addEventListener('click', () => { document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = true; }); guardarLista(); });
+  $('btnNinguna').addEventListener('click', () => { document.querySelectorAll('[data-sel]').forEach((cb) => { cb.checked = false; }); guardarLista(); });
+  $('btnSecuencia').addEventListener('click', () => {
+    const primera = [...document.querySelectorAll('[data-sel]')].find((cb) => cb.checked);
+    if (!primera) return;
+    pedidaCancion = { n: +primera.dataset.sel, hasta: Date.now() + 6000 };
+    cambiar({ orden: 'secuencia' }, true);
+    pintarEstado();
+  });
   $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
-  $('sincro').addEventListener('change', (e) => { config.sincro = e.target.checked; pintarValores(); cambiar({ sincro: config.sincro }, true); abrirMedidor(); });
-  $('sens').addEventListener('input', (e) => { config.sens = +e.target.value; pintarValores(); cambiar({ sens: config.sens }); abrirMedidor(); });
   $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });
   $('btnActualizar').addEventListener('click', () => { cambiar({ orden: 'actualizar' }, true); avisar('Orden enviada: si hay versión nueva, las series parpadearán mientras se instala.'); });
@@ -375,13 +382,11 @@ function enlazar() {
 async function iniciar() {
   enlazar();
   mostrar('ninguna');
-  if (await refrescar()) { mostrar('panel'); if (config.sincro) abrirMedidor(); }
+  if (await refrescar()) mostrar('panel');
   requestAnimationFrame(cuadro);
-  setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden && Date.now() > medidorHasta) refrescar(); }, 4000);
-  setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden && Date.now() < medidorHasta) refrescar(); }, 700);
+  setInterval(() => { if (!$('vistaPanel').hidden && !document.hidden) refrescar(); }, 4000);
   setInterval(() => { if (config) pintarEstado(); }, 1000);
-  // Con «Sincronizar» encendido y el panel a la vista, el medidor se mantiene abierto.
-  setInterval(() => { if (config && config.sincro && !$('vistaPanel').hidden && !document.hidden) abrirMedidor(); }, 20000);
+
 }
 
 iniciar();

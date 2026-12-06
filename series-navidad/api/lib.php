@@ -30,6 +30,8 @@ const CONFIG_INICIAL = [
     'irregular' => true,   // tiempos irregulares de la tabla
     'periodo'   => 3500,   // ms de cada subida o bajada (velocidad)
     'volumen'   => 60,     // 0..100, bocina
+    'secuencia' => false,  // panel: modo «En secuencia»
+    'lista'     => '111111111111111', // canciones elegidas para la secuencia (1 = sí)
     'tono'      => 0,      // semitonos -12..+12 para las canciones
     'sincro'    => false,  // el efecto sigue la música del micrófono
     'sens'      => 60,     // sensibilidad del micrófono 0..100
