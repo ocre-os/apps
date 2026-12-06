@@ -96,6 +96,7 @@ function pintarConfig() {
   $('min').value = config.min;
   $('gamma').value = config.gamma;
   $('volumen').value = config.volumen ?? 60;
+  $('tono').value = config.tono ?? 0;
   pintarValores();
 }
 
@@ -108,6 +109,9 @@ function pintarValores() {
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
   $('pruebaVal').textContent = pct(+$('prueba').value);
   $('volumenVal').textContent = $('volumen').value + ' %';
+  const t = +$('tono').value;
+  $('tonoVal').textContent = t === 0 ? 'normal' : (t > 0 ? '+' : '−') + Math.abs(t);
+  $('tono').title = 'Semitonos (12 = una octava)';
   $('ctrlVelocidad').hidden = ef === 5;
   $('ctrlIrregular').hidden = ef === 2 || ef === 3 || ef === 5;   // vela y destellos ya son irregulares
   $('resumenCalib').textContent = 'umbral ' + pct(+$('min').value);
@@ -161,6 +165,7 @@ function pintarMusica(ahora) {
     n = pedidaCancion.n; texto = `Iniciando ${CANCIONES[n]}…`;
   }
   if (estado && estado.version < 12 && !texto) texto = 'La música necesita el firmware v12.';
+  else if (estado && estado.version < 13 && !texto && config && config.tono) texto = 'El tono necesita el firmware v13.';
   $('estadoMusica').textContent = texto;
   document.querySelectorAll('[data-cancion]').forEach((b) => b.classList.toggle('sonando', +b.dataset.cancion === n));
 }
@@ -302,6 +307,7 @@ function enlazar() {
     pintarEstado();
   }));
   $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
+  $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });
   $('btnActualizar').addEventListener('click', () => { cambiar({ orden: 'actualizar' }, true); avisar('Orden enviada: si hay versión nueva, las series parpadearán mientras se instala.'); });
   $('btnReiniciar').addEventListener('click', () => {

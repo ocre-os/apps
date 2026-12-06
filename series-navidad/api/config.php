@@ -27,6 +27,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $c['pruebaHasta'] = $d < 0 ? 0 : time() + $seg;
     }
     // Órdenes a la placa (se ejecutan una sola vez; caducan en 60 s)
+    if (isset($e['tono']))      $c['tono']      = (int)acotar((float)$e['tono'], -12, 12);
     if (isset($e['volumen']))   $c['volumen']   = (int)acotar((float)$e['volumen'], 0, 100);
     $ordenes = ['reiniciar', 'actualizar', 'parar', 'tocar0', 'tocar1', 'tocar2', 'tocar3', 'tocar4'];
     if (in_array($e['orden'] ?? '', $ordenes, true)) {

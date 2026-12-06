@@ -55,6 +55,7 @@ echo 'efecto=' . (int)$c['efecto'] . "\n";
 echo 'irregular=' . ($c['irregular'] ? 1 : 0) . "\n";
 echo 'periodo=' . (int)$c['periodo'] . "\n";
 echo 'volumen=' . (int)$c['volumen'] . "\n";
+echo 'tono=' . (int)$c['tono'] . "\n";
 echo 'min=' . sprintf('%.4f', $c['min']) . "\n";
 echo 'max=' . sprintf('%.4f', $c['max']) . "\n";
 echo 'gamma=' . sprintf('%.2f', $c['gamma']) . "\n";
