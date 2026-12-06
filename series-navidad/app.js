@@ -7,6 +7,8 @@
 const $ = (id) => document.getElementById(id);
 const API = 'api/';
 const EFECTOS = ['Respiración', 'Ola', 'Vela', 'Destellos', 'Latido', 'Fijo'];
+const CANCIONES = ['Jingle Bells', 'We Wish You a Merry Christmas', 'Noche de paz', 'Deck the Halls', 'Joy to the World'];
+let pedidaCancion = null;   // { n, hasta } mientras la placa confirma
 const P_MIN = 600, P_MAX = 12000;
 
 let config = null;        // última configuración confirmada por el servidor
@@ -93,6 +95,7 @@ function pintarConfig() {
   $('irregular').checked = !!config.irregular;
   $('min').value = config.min;
   $('gamma').value = config.gamma;
+  $('volumen').value = config.volumen ?? 60;
   pintarValores();
 }
 
@@ -104,6 +107,7 @@ function pintarValores() {
   $('minVal').textContent = pct(+$('min').value);
   $('gammaVal').textContent = (+$('gamma').value).toFixed(1);
   $('pruebaVal').textContent = pct(+$('prueba').value);
+  $('volumenVal').textContent = $('volumen').value + ' %';
   $('ctrlVelocidad').hidden = ef === 5;
   $('ctrlIrregular').hidden = ef === 2 || ef === 3 || ef === 5;   // vela y destellos ya son irregulares
   $('resumenCalib').textContent = 'umbral ' + pct(+$('min').value);
@@ -119,6 +123,7 @@ function pintarEstado() {
   $('estadoPrueba').textContent = resta > 0 ? `Prueba activa al ${pct(config.pruebaDuty)}: quedan ${resta} s` : '';
   $('btnTerminar').hidden = !(resta > 0);
 
+  pintarMusica(ahora);
   if (!estado || !estado.visto) {
     pill.className = 'pill desconocido'; pill.textContent = 'Sin reporte';
     $('resumenPlaca').textContent = 'sin reporte';
@@ -145,6 +150,19 @@ function pintarEstado() {
     const dd = document.createElement('dd'); dd.textContent = v;
     dl.append(dt, dd);
   }
+}
+
+function pintarMusica(ahora) {
+  let n = -1, texto = '';
+  if (estado && estado.cancion >= 0 && ahora < estado.visto + estado.resta + 2) {
+    n = estado.cancion;
+    texto = `Sonando: ${CANCIONES[n]} · quedan ${Math.max(0, Math.round(estado.visto + estado.resta - ahora))} s`;
+  } else if (pedidaCancion && Date.now() < pedidaCancion.hasta) {
+    n = pedidaCancion.n; texto = `Iniciando ${CANCIONES[n]}…`;
+  }
+  if (estado && estado.version < 12 && !texto) texto = 'La música necesita el firmware v12.';
+  $('estadoMusica').textContent = texto;
+  document.querySelectorAll('[data-cancion]').forEach((b) => b.classList.toggle('sonando', +b.dataset.cancion === n));
 }
 
 function formatoTiempo(s) {
@@ -277,6 +295,14 @@ function enlazar() {
     cambiar({ min: config.min, pruebaDuty: -1 }, true);
     avisar('Umbral guardado: ' + pct(config.min));
   });
+  document.querySelectorAll('[data-cancion]').forEach((b) => b.addEventListener('click', () => {
+    const n = +b.dataset.cancion;
+    pedidaCancion = { n, hasta: Date.now() + 6000 };
+    cambiar({ orden: 'tocar' + n }, true);
+    pintarEstado();
+  }));
+  $('btnParar').addEventListener('click', () => { pedidaCancion = null; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
+  $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });
   $('btnActualizar').addEventListener('click', () => { cambiar({ orden: 'actualizar' }, true); avisar('Orden enviada: si hay versión nueva, las series parpadearán mientras se instala.'); });
   $('btnReiniciar').addEventListener('click', () => {
     if (!confirm('¿Reiniciar la placa? Las series se apagan unos segundos.')) return;

@@ -26,6 +26,8 @@ if ($version > 0 && $version < 10000) {
         'uptime'  => (int)($_GET['up'] ?? 0),
         'ip'      => preg_replace('/[^0-9.]/', '', (string)($_GET['ip'] ?? '')),
         'espera'  => !empty($_GET['espera']),
+        'cancion' => (int)($_GET['cancion'] ?? -1),
+        'resta'   => (int)($_GET['resta'] ?? 0),
     ]);
 }
 
@@ -52,6 +54,7 @@ echo 'canales=' . implode('', array_map(fn($x) => $x ? '1' : '0', array_slice($c
 echo 'efecto=' . (int)$c['efecto'] . "\n";
 echo 'irregular=' . ($c['irregular'] ? 1 : 0) . "\n";
 echo 'periodo=' . (int)$c['periodo'] . "\n";
+echo 'volumen=' . (int)$c['volumen'] . "\n";
 echo 'min=' . sprintf('%.4f', $c['min']) . "\n";
 echo 'max=' . sprintf('%.4f', $c['max']) . "\n";
 echo 'gamma=' . sprintf('%.2f', $c['gamma']) . "\n";
@@ -59,6 +62,6 @@ echo 'pruebaDuty=' . sprintf('%.4f', $pruebaSeg > 0 ? $c['pruebaDuty'] : -1) . "
 echo 'pruebaSeg=' . (int)$pruebaSeg . "\n";
 $orden = $c['orden'] ?? null;
 if (is_array($orden) && ($orden['cuando'] ?? 0) > time() - 60) {
-    echo 'orden=' . (int)$orden['id'] . ':' . preg_replace('/[^a-z]/', '', (string)$orden['tipo']) . "\n";
+    echo 'orden=' . (int)$orden['id'] . ':' . preg_replace('/[^a-z0-9]/', '', (string)$orden['tipo']) . "\n";
 }
 echo "fin=1\n";

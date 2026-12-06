@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
-  <link rel="stylesheet" href="estilo.css?v=2">
+  <link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
   <main class="shell">
@@ -49,6 +49,19 @@
         <div class="ctrl" id="ctrlIrregular"><span>Irregular</span><label class="switch chico"><input id="irregular" type="checkbox" aria-label="Ritmo irregular"><span></span></label><output id="irregularVal"></output></div>
       </section>
 
+      <section class="card musica" aria-label="Música">
+        <div class="canciones">
+          <button type="button" data-cancion="0">Jingle Bells</button>
+          <button type="button" data-cancion="1">We Wish You…</button>
+          <button type="button" data-cancion="2">Noche de paz</button>
+          <button type="button" data-cancion="3">Deck the Halls</button>
+          <button type="button" data-cancion="4">Joy to the World</button>
+          <button type="button" id="btnParar" class="parar">■ Parar</button>
+        </div>
+        <label class="ctrl"><span>Volumen</span><input id="volumen" type="range" min="0" max="100" step="5"><output id="volumenVal"></output></label>
+        <p id="estadoMusica" class="ayuda" role="status"></p>
+      </section>
+
       <details class="card" id="calibracion">
         <summary>Calibración <small id="resumenCalib"></small></summary>
         <label class="ctrl"><span>Umbral</span><input id="min" type="range" min="0" max="0.30" step="0.005"><output id="minVal"></output></label>
@@ -76,6 +89,6 @@
       <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     </div>
   </main>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
