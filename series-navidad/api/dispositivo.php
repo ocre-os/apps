@@ -56,10 +56,10 @@ echo 'irregular=' . ($c['irregular'] ? 1 : 0) . "\n";
 echo 'periodo=' . (int)$c['periodo'] . "\n";
 echo 'volumen=' . (int)$c['volumen'] . "\n";
 echo 'tono=' . (int)$c['tono'] . "\n";
-echo 'min=' . sprintf('%.4f', $c['min']) . "\n";
+echo 'min=' . sprintf('%.5f', $c['min']) . "\n";
 echo 'max=' . sprintf('%.4f', $c['max']) . "\n";
 echo 'gamma=' . sprintf('%.2f', $c['gamma']) . "\n";
-echo 'pruebaDuty=' . sprintf('%.4f', $pruebaSeg > 0 ? $c['pruebaDuty'] : -1) . "\n";
+echo 'pruebaDuty=' . sprintf('%.5f', $pruebaSeg > 0 ? $c['pruebaDuty'] : -1) . "\n";
 echo 'pruebaSeg=' . (int)$pruebaSeg . "\n";
 $orden = $c['orden'] ?? null;
 if (is_array($orden) && ($orden['cuando'] ?? 0) > time() - 60) {
