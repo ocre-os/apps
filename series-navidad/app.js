@@ -214,12 +214,14 @@ async function cargarMp3() {
 
 function pintarListaMp3() {
   const ul = $('listaMp3'); ul.textContent = '';
-  if (!archivosMp3.length) { const li = document.createElement('li'); li.className = 'vacia'; li.textContent = 'Todavía no hay MP3. Sube uno con «＋ Subir MP3».'; ul.append(li); return; }
+  if (!archivosMp3.length) { const li = document.createElement('li'); li.className = 'vacia'; li.textContent = 'Todavía no hay MP3 ni MIDI. Súbelos con «＋ Subir».'; ul.append(li); return; }
   for (const a of archivosMp3) {
     const li = document.createElement('li'); li.dataset.mp3 = a.id;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tocar'; b.textContent = a.nombre; b.title = 'Reproducir ' + a.nombre;
-    b.addEventListener('click', () => { pedidaCancion = null; mp3Pedido = { id: a.id, hasta: Date.now() + 8000 }; cambiar({ orden: 'mp3' + a.id }, true); pintarEstado(); });
-    const t = document.createElement('small'); t.textContent = mb(a.bytes);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tocar'; b.title = 'Reproducir ' + a.nombre;
+    if (a.tipo === 'midi') { const e = document.createElement('span'); e.className = 'tipo'; e.textContent = 'MIDI'; b.append(e); }
+    b.append(document.createTextNode(a.nombre));
+    b.addEventListener('click', () => { pedidaCancion = null; mp3Pedido = { id: a.id, hasta: Date.now() + 8000 }; cambiar({ orden: (a.tipo === 'midi' ? 'midi' : 'mp3') + a.id }, true); pintarEstado(); });
+    const t = document.createElement('small'); t.textContent = a.tipo === 'midi' ? Math.floor(a.segundos / 60) + ':' + String(a.segundos % 60).padStart(2, '0') : mb(a.bytes);
     const x = document.createElement('button'); x.type = 'button'; x.className = 'borrar'; x.textContent = '🗑'; x.setAttribute('aria-label', 'Borrar ' + a.nombre);
     x.addEventListener('click', async () => {
       if (!confirm(`¿Borrar «${a.nombre}»? No se puede deshacer.`)) return;
@@ -230,8 +232,54 @@ function pintarListaMp3() {
   }
 }
 
+// ---------- MIDI: se convierte aquí y se sube solo la melodía ----------
+let midiActual = null;   // { nombre, datos }
+
+async function abrirMidi(archivo) {
+  try {
+    const datos = Midi.leer(await archivo.arrayBuffer());
+    if (!datos.pistas.length) throw new Error('El MIDI no tiene notas que se puedan tocar.');
+    midiActual = { nombre: archivo.name.replace(/\.midi?$/i, ''), datos };
+    const sel = $('pistaMidi'); sel.textContent = '';
+    const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
+    op('todas', 'Automática (la nota más aguda de todas las pistas)');
+    datos.pistas.forEach((p, i) => op(String(i), `${p.nombre} · ${p.notas.length} notas`));
+    $('infoMidi').textContent = `«${midiActual.nombre}»: ${datos.pistas.length} pista(s), ${Math.round(datos.duracionMs / 1000)} s. La bocina toca una nota a la vez: elige la pista de la melodía y escúchala antes de subirla.`;
+    $('cajaMidi').hidden = false;
+    actualizarMidi();
+  } catch (e) { avisar(e.message || 'No se pudo leer el MIDI.'); }
+  $('archivoMp3').value = '';
+}
+
+function melodiaElegida() {
+  const v = $('pistaMidi').value, d = midiActual.datos;
+  return Midi.aMelodia(v === 'todas' ? d.pistas.flatMap((p) => p.notas) : d.pistas[+v].notas);
+}
+
+function actualizarMidi() {
+  const m = melodiaElegida();
+  const s = Math.round(m.reduce((t, x) => t + x.ms, 0) / 1000);
+  $('notasMidi').textContent = `${m.filter((x) => x.n).length} notas · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function cerrarMidi() { Midi.parar(); midiActual = null; $('cajaMidi').hidden = true; }
+
+async function subirMidi() {
+  if (!midiActual) return;
+  const datos = new FormData();
+  datos.append('melodia', new Blob([Midi.aMel1(melodiaElegida())], { type: 'application/octet-stream' }), 'melodia.mel');
+  datos.append('nombre', midiActual.nombre);
+  try {
+    const r = await fetch(API + 'mp3.php', { method: 'POST', body: datos, credentials: 'same-origin' });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { archivosMp3 = j.archivos; pintarListaMp3(); cerrarMidi(); avisar('Melodía subida.'); }
+    else avisar('No se pudo subir la melodía.');
+  } catch { avisar('No se pudo subir la melodía. Revisa tu conexión.'); }
+}
+
 function subirMp3(archivo) {
   if (!archivo) return;
+  if (/\.midi?$/i.test(archivo.name)) { abrirMidi(archivo); return; }
   if (limiteMp3 && archivo.size > limiteMp3) { avisar(`El archivo pesa ${mb(archivo.size)}; el máximo es ${mb(limiteMp3)}.`); return; }
   const datos = new FormData(); datos.append('archivo', archivo);
   const xhr = new XMLHttpRequest();
@@ -252,12 +300,15 @@ let mp3Pedido = null;
 function pintarMp3(ahora) {
   let id = null, txt = '';
   if (estado && estado.mp3 && ahora - estado.visto < 30) { id = estado.mp3; }
+  else if (estado && estado.midi && ahora - estado.visto < 30) { id = estado.midi; }
   else if (mp3Pedido && Date.now() < mp3Pedido.hasta) id = mp3Pedido.id;
   if (id) {
     const a = archivosMp3.find((x) => x.id === id);
-    txt = (estado && estado.mp3 === id ? `Sonando: ${a ? a.nombre : 'MP3'} · ${estado.avance || 0} %` : `Iniciando ${a ? a.nombre : 'MP3'}…`);
+    txt = estado && estado.mp3 === id ? `Sonando: ${a ? a.nombre : 'MP3'} · ${estado.avance || 0} %`
+      : estado && estado.midi === id ? `Sonando: ${a ? a.nombre : 'MIDI'} · quedan ${estado.resta || 0} s`
+      : `Iniciando ${a ? a.nombre : ''}…`;
   }
-  if (estado && estado.version < 18) txt = 'El MP3 necesita el firmware v18.';
+  if (estado && estado.version < 19) txt = 'MP3 necesita el firmware v18 y MIDI el v19.';
   $('estadoMp3').textContent = txt;
   document.querySelectorAll('[data-mp3]').forEach((li) => li.classList.toggle('sonando', li.dataset.mp3 === id));
 }
@@ -265,7 +316,7 @@ function pintarMp3(ahora) {
 function pintarMusica(ahora) {
   pintarMp3(ahora);
   let n = -1, texto = '';
-  if (estado && estado.cancion >= 0 && ahora < estado.visto + estado.resta + 2) {
+  if (estado && estado.cancion >= 0 && estado.cancion < CANCIONES.length && ahora < estado.visto + estado.resta + 2) {
     n = estado.cancion;
     texto = (estado.sec ? 'Secuencia · ' : '') + `Sonando: ${CANCIONES[n] || 'canción ' + (n + 1)} · quedan ${Math.max(0, Math.round(estado.visto + estado.resta - ahora))} s`;
   } else if (pedidaCancion && Date.now() < pedidaCancion.hasta) {
@@ -430,6 +481,10 @@ function enlazar() {
   $('graves').addEventListener('input', (e) => { config.graves = +e.target.value; pintarValores(); cambiar({ graves: config.graves }); });
   $('agudos').addEventListener('input', (e) => { config.agudos = +e.target.value; pintarValores(); cambiar({ agudos: config.agudos }); });
   $('archivoMp3').addEventListener('change', (e) => subirMp3(e.target.files[0]));
+  $('pistaMidi').addEventListener('change', actualizarMidi);
+  $('btnEscucharMidi').addEventListener('click', () => Midi.escuchar(melodiaElegida(), config ? config.tono || 0 : 0));
+  $('btnSubirMidi').addEventListener('click', subirMidi);
+  $('btnCancelarMidi').addEventListener('click', cerrarMidi);
   $('btnParar').addEventListener('click', () => { pedidaCancion = null; mp3Pedido = null; if (estado) estado.mp3 = ''; if (estado) estado.cancion = -1; cambiar({ orden: 'parar' }, true); pintarEstado(); });
   $('tono').addEventListener('input', (e) => { config.tono = +e.target.value; pintarValores(); cambiar({ tono: config.tono }); });
   $('volumen').addEventListener('input', (e) => { config.volumen = +e.target.value; pintarValores(); cambiar({ volumen: config.volumen }); });

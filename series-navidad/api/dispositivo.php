@@ -36,6 +36,7 @@ if ($version > 0 && $version < 10000) {
         'sec'     => !empty($_GET['sec']),
         'mp3'     => preg_replace('/[^a-f0-9]/', '', (string)($_GET['mp3'] ?? '')),
         'avance'  => (int)($_GET['avance'] ?? 0),
+        'midi'    => preg_replace('/[^a-f0-9]/', '', (string)($_GET['midi'] ?? '')),
     ]);
 }
 

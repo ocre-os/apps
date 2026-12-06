@@ -37,7 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (isset($e['agudos']))    $c['agudos']    = (int)acotar((float)$e['agudos'], -12, 12);
     if (isset($e['lista']) && is_string($e['lista'])) $c['lista'] = substr(preg_replace('/[^01]/', '', $e['lista']), 0, 16);
     $ordenes = array_merge(['reiniciar', 'actualizar', 'parar', 'secuencia'], array_map(fn($i) => "tocar$i", range(0, 14)));
-    if (in_array($e['orden'] ?? '', $ordenes, true) || preg_match('/^mp3[a-f0-9]{24}$/', (string)($e['orden'] ?? ''))) {
+    if (in_array($e['orden'] ?? '', $ordenes, true) || preg_match('/^(mp3|midi)[a-f0-9]{24}$/', (string)($e['orden'] ?? ''))) {
         $c['orden'] = ['id' => (int)($c['orden']['id'] ?? 0) + 1, 'tipo' => $e['orden'], 'cuando' => time()];
     }
     $c['rev'] = (int)$c['rev'] + 1;
