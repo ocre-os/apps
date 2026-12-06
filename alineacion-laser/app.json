@@ -1,0 +1,20 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "Alineación Óptica Láser",
+  "descripcion": "Guía de pruebas para operador y técnico con registro visual.",
+  "seccion": "produccion",
+  "orden": 30,
+  "icono": "laser",
+  "version": "",
+  "etiquetas": [
+    "Óptica láser",
+    "Operador / técnico"
+  ],
+  "estado": {
+    "tipo": "pending",
+    "texto": "Pendiente de migrar"
+  },
+  "accion": {
+    "texto": "Sin acceso web"
+  }
+}

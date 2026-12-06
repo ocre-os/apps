@@ -1,0 +1,20 @@
+{
+  "$comentario": "Ficha de la app para el portal (ver README.md).",
+  "nombre": "Limpiador Mozaik KDT",
+  "descripcion": "Limpia producciones Mozaik: NC para router, MPR para taladro, macros extra y paquete ZIP con resumen revisable.",
+  "seccion": "integracion",
+  "orden": 20,
+  "icono": "archivos",
+  "version": "En desarrollo",
+  "etiquetas": [
+    "Router NC / Taladro MPR",
+    "ZIP y revisión"
+  ],
+  "estado": {
+    "tipo": "review",
+    "texto": "Revisión y simulación"
+  },
+  "accion": {
+    "texto": "Abrir herramienta"
+  }
+}
