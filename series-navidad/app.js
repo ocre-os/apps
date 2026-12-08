@@ -247,6 +247,7 @@ async function abrirMidi(archivo) {
     if (datos.pistas.length > 1) op('todas', 'Todas juntas (la nota más aguda de todas)');
     sel.value = String(auto);
     $('infoMidi').textContent = `«${midiActual.nombre}»: ${datos.pistas.length} pista(s), ${Math.round(datos.duracionMs / 1000)} s. La bocina toca una nota a la vez. La ★ marca la pista que parece la melodía; escúchala y, si no es, prueba otra antes de subirla.`;
+    $('filaPista').querySelector('select').hidden = false; $('ajustesMp3').hidden = true;
     $('cajaMidi').hidden = false;
     actualizarMidi();
   } catch (e) { avisar(e.message || 'No se pudo leer el MIDI.'); }
@@ -254,6 +255,7 @@ async function abrirMidi(archivo) {
 }
 
 function melodiaElegida() {
+  if (midiActual.transcrito) return Midi.aMelodia(Transcriptor.filtrar(midiActual.transcrito, +$('sensMp3').value, +$('desdeMp3').value));
   const v = $('pistaMidi').value, d = midiActual.datos;
   return Midi.aMelodia(v === 'todas' ? d.pistas.flatMap((p) => p.notas) : d.pistas[+v].notas);
 }
@@ -262,6 +264,42 @@ function actualizarMidi() {
   const m = melodiaElegida();
   const s = Math.round(m.reduce((t, x) => t + x.ms, 0) / 1000);
   $('notasMidi').textContent = `${m.filter((x) => x.n).length} notas · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ---------- MP3 → melodía (se interpreta aquí; el MP3 no se sube) ----------
+const NOMBRES_NOTA = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+const nombreNota = (n) => NOMBRES_NOTA[n % 12] + (Math.floor(n / 12) - 1);
+let transcribiendo = false;
+
+async function transcribirMp3(archivo) {
+  $('archivoTranscribir').value = '';
+  if (!archivo || transcribiendo) return;
+  transcribiendo = true; cerrarMidi();
+  const caja = $('cajaTranscribir'), barra = $('progresoTranscribir'), info = $('infoTranscribir');
+  caja.hidden = false; barra.value = 0;
+  const t0 = Date.now();
+  try {
+    const r = await Transcriptor.convertir(archivo, (p, txt) => {
+      barra.value = p;
+      const s = (Date.now() - t0) / 1000, falta = p > 3 ? Math.round(s * (100 - p) / p) : null;
+      info.textContent = `${txt} ${p ? p + ' %' : ''}${falta !== null && p < 100 ? ` · faltan ~${falta} s` : ''}`;
+    });
+    if (!r.notas.length) throw new Error('No se encontraron notas en ese audio.');
+    midiActual = { nombre: archivo.name.replace(/\.[^.]+$/, '') + ' (de MP3)', transcrito: r.notas };
+    $('pistaMidi').hidden = true; $('ajustesMp3').hidden = false;
+    $('infoMidi').textContent = `«${midiActual.nombre}»: ${r.notas.length} notas detectadas en ${Math.round(r.duracionMs / 1000)} s. La bocina toca una sola: queda la más fuerte en cada momento. Escúchala y ajusta: más sensibilidad = más notas; «Desde» quita lo grave (bajo y acompañamiento).`;
+    caja.hidden = true; $('cajaMidi').hidden = false;
+    actualizarMp3Ajustes();
+  } catch (e) {
+    caja.hidden = true;
+    avisar(e.message || 'No se pudo interpretar el audio.');
+  } finally { transcribiendo = false; }
+}
+
+function actualizarMp3Ajustes() {
+  $('sensMp3Val').textContent = $('sensMp3').value + ' %';
+  $('desdeMp3Val').textContent = nombreNota(+$('desdeMp3').value);
+  if (midiActual && midiActual.transcrito) actualizarMidi();
 }
 
 function cerrarMidi() { Midi.parar(); midiActual = null; $('cajaMidi').hidden = true; }
@@ -483,6 +521,9 @@ function enlazar() {
   $('graves').addEventListener('input', (e) => { config.graves = +e.target.value; pintarValores(); cambiar({ graves: config.graves }); });
   $('agudos').addEventListener('input', (e) => { config.agudos = +e.target.value; pintarValores(); cambiar({ agudos: config.agudos }); });
   $('archivoMp3').addEventListener('change', (e) => subirMp3(e.target.files[0]));
+  $('archivoTranscribir').addEventListener('change', (e) => transcribirMp3(e.target.files[0]));
+  $('sensMp3').addEventListener('input', actualizarMp3Ajustes);
+  $('desdeMp3').addEventListener('input', actualizarMp3Ajustes);
   $('pistaMidi').addEventListener('change', actualizarMidi);
   $('btnEscucharMidi').addEventListener('click', () => Midi.escuchar(melodiaElegida(), config ? config.tono || 0 : 0));
   $('btnSubirMidi').addEventListener('click', subirMidi);

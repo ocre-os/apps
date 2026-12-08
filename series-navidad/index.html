@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
-  <link rel="stylesheet" href="estilo.css?v=7">
+  <link rel="stylesheet" href="estilo.css?v=8">
 </head>
 <body>
   <main class="shell">
@@ -64,10 +64,18 @@
       </section>
 
       <section class="card mp3" aria-label="MP3">
-        <div class="fila"><h2>MP3 y MIDI</h2><label class="boton-subir sec">＋ Subir<input id="archivoMp3" type="file" accept=".mp3,audio/mpeg,.mid,.midi,audio/midi" hidden></label></div>
+        <div class="fila"><h2>MP3 y MIDI</h2><span class="subidas"><label class="boton-subir sec">🎼 MP3 → melodía<input id="archivoTranscribir" type="file" accept=".mp3,audio/mpeg,audio/*" hidden></label><label class="boton-subir sec">＋ Subir<input id="archivoMp3" type="file" accept=".mp3,audio/mpeg,.mid,.midi,audio/midi" hidden></label></span></div>
+        <div id="cajaTranscribir" class="caja-midi" hidden>
+          <p class="ayuda" id="infoTranscribir" role="status"></p>
+          <progress id="progresoTranscribir" max="100" value="0"></progress>
+        </div>
         <div id="cajaMidi" class="caja-midi" hidden>
           <p class="ayuda" id="infoMidi"></p>
-          <label class="ctrl"><span>Melodía</span><select id="pistaMidi"></select><output id="notasMidi"></output></label>
+          <label class="ctrl" id="filaPista"><span>Melodía</span><select id="pistaMidi"></select><output id="notasMidi"></output></label>
+          <div id="ajustesMp3" hidden>
+            <label class="ctrl"><span>Sensibilidad</span><input id="sensMp3" type="range" min="0" max="100" step="5" value="50"><output id="sensMp3Val"></output></label>
+            <label class="ctrl"><span>Desde</span><input id="desdeMp3" type="range" min="36" max="72" step="1" value="55"><output id="desdeMp3Val"></output></label>
+          </div>
           <div class="botones">
             <button type="button" id="btnEscucharMidi" class="sec">▶ Escuchar aquí</button>
             <button type="button" id="btnSubirMidi">Subir a la placa</button>
@@ -108,7 +116,8 @@
       <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     </div>
   </main>
-  <script src="midi.js?v=2"></script>
-  <script src="app.js?v=13"></script>
+  <script src="midi.js?v=3"></script>
+  <script src="transcriptor.js?v=1"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

@@ -133,14 +133,21 @@ const Midi = (() => {
   }
 
   // Una sola voz: en cada momento suena la nota más aguda («línea superior»).
+  // Si las notas traen «peso» (fuerza, en notas detectadas de un MP3), gana la
+  // más fuerte y, entre parecidas, la más aguda: así un armónico débil una
+  // octava arriba no le roba el lugar a la melodía.
   function aMelodia(notas) {
     const cortes = [...new Set(notas.flatMap((x) => [x.ini, x.fin]))].sort((a, b) => a - b);
     const salida = [];
     for (let i = 0; i + 1 < cortes.length; i++) {
       const a = cortes[i], b = cortes[i + 1], dur = b - a;
       if (dur <= 0) continue;
-      let alta = 0;
-      for (const x of notas) if (x.ini <= a && x.fin >= b && x.n > alta) alta = x.n;
+      let alta = 0, mejor = -Infinity;
+      for (const x of notas) {
+        if (!(x.ini <= a && x.fin >= b)) continue;
+        const v = x.peso === undefined ? x.n : x.peso + x.n * 0.004;
+        if (v > mejor) { mejor = v; alta = x.n; }
+      }
       const ult = salida[salida.length - 1];
       if (ult && ult.n === alta && !(alta && notas.some((x) => x.n === alta && x.ini === a))) ult.ms += dur;
       else salida.push({ n: alta, ms: dur });
