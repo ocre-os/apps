@@ -1,0 +1,22 @@
+{
+  "nombre": "OCRE Laser Assistant",
+  "descripcion": "Asistente de capacitación, consulta de recetas verificadas y registro experimental para equipos láser.",
+  "seccion": "produccion",
+  "orden": 15,
+  "icono": "laser",
+  "version": "v0.1",
+  "etiquetas": [
+    "Soldadura",
+    "Corte",
+    "Limpieza"
+  ],
+  "estado": {
+    "tipo": "review",
+    "texto": "Piloto · sin recetas liberadas"
+  },
+  "accion": {
+    "texto": "Abrir",
+    "href": "./",
+    "descarga": false
+  }
+}
