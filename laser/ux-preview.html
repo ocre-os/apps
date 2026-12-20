@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCRE Laser · Propuesta de interfaz</title>
 <style>body{margin:0;background:#e7ebee;color:#17212c;font:15px system-ui,sans-serif}.variant-picker{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px}.variant-picker button{font:inherit;font-weight:650;padding:13px 18px;border:1px solid #9baab3;border-radius:12px;background:#fff;color:#17212c}.variant-picker button[aria-pressed=true]{background:#17212c;color:#fff}.ux-preview [hidden]{display:none!important}.preview-note{text-align:center;margin:10px;font-size:13px;color:#55626e}</style></head><body>
 <nav class="variant-picker" aria-label="Elegir propuesta de diseño"><button type="button" aria-pressed="true" data-show="Asistente guiado">Asistente guiado</button><button type="button" aria-pressed="false" data-show="Panel rápido">Panel rápido</button></nav>
-<p class="preview-note">Prototipo de diseño · no es la aplicación operativa · sin recetas autorizadas</p>
+<p class="preview-note">Vista previa · asistente de parámetros y guía de operación · sin ajustes validados</p>
 <div id="ocre-laser-ux" class="ux-preview" aria-label="Alternativas de OCRE Laser" data-previous-label="Anterior" data-next-label="Siguiente">
   <section data-variant="Asistente guiado" aria-label="Asistente guiado"><div class="ox-stage"><div class="ox-app" data-layout="guided"></div></div></section>
   <section data-variant="Panel rápido" aria-label="Panel rápido" hidden><div class="ox-stage"><div class="ox-app ox-quick" data-layout="quick"></div></div></section>
@@ -117,26 +117,25 @@ function yes(v){return !!v&&!v.includes('no sé')&&v!==unknown;}
 function render(app,s){
  const quick=app.dataset.layout==='quick', fs=fields(s.mode), stages=s.mode==='Soldar'?[fs.slice(0,2),fs.slice(2,4),fs.slice(4,6),fs.slice(6)]:[fs.slice(0,2),fs.slice(2)];
  let body='',footer='';
- const top='<div class="ox-status"><b></b> Equipo de Veracruz · pendiente de confirmar</div>';
+ const top='<div class="ox-status"><b></b> Equipo · perfil pendiente de confirmar</div>';
  if(s.page==='result'){
-  let all=fs.every(f=>yes(s.values[f.id]));body='<h2 class="ox-heading">Ficha de trabajo</h2><p class="ox-sub">'+s.mode+' · '+(s.values.material||'')+' · '+(s.values.thickness||'')+'</p><div class="ox-alert" role="status"><b>'+(all?'Sin receta aprobada':'Faltan datos por confirmar')+'</b>Consulta al responsable. No copies parámetros al equipo.</div><div class="ox-summary"><strong>Tu selección</strong><br>'+fs.slice(2).map(f=>s.values[f.id]||'Pendiente').join(' · ')+'</div><div class="ox-values">'+[['Potencia pico','— W'],[s.mode==='Limpiar superficie'?'Frecuencia de barrido':s.mode==='Limpiar cordón'?'Barrido (según controlador)':'Velocidad de barrido',s.mode==='Limpiar superficie'?'— Hz':s.mode==='Limpiar cordón'?'—':'— mm/s'],['Ancho de barrido','— mm'],['Ciclo de trabajo','— %'],['Frecuencia de modulación','— Hz']].map(([k,v])=>'<div class="ox-value"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>';
+  let all=fs.every(f=>yes(s.values[f.id]));body='<h2 class="ox-heading">Parámetros y guía</h2><p class="ox-sub">'+s.mode+' · '+(s.values.material||'')+' · '+(s.values.thickness||'')+'</p><div class="ox-alert" role="status"><b>'+(all?'Sin ajustes validados para este trabajo':'Faltan datos por confirmar')+'</b>Sin una coincidencia validada no se pueden recomendar ajustes. Consulta las referencias y al responsable.</div><div class="ox-summary"><strong>Tu selección</strong><br>'+fs.slice(2).map(f=>s.values[f.id]||'Pendiente').join(' · ')+'</div><div class="ox-values">'+[['Potencia pico','— W'],[s.mode==='Limpiar superficie'?'Frecuencia de barrido':s.mode==='Limpiar cordón'?'Barrido (según controlador)':'Velocidad de barrido',s.mode==='Limpiar superficie'?'— Hz':s.mode==='Limpiar cordón'?'—':'— mm/s'],['Ancho de barrido','— mm'],['Ciclo de trabajo','— %'],['Frecuencia de modulación','— Hz']].map(([k,v])=>'<div class="ox-value"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>';
   if(s.mode==='Soldar') body+='<details><summary>Ejemplo documental (no es una receta)</summary><div class="ox-alert"><b>Ejemplo de otro equipo</b>SUP21T · RedSabre 1500 · F150 · acero 2 mm con aporte. No validado para Veracruz.</div><div class="ox-values">'+[['Potencia pico','600 W'],['Velocidad de barrido','300 mm/s'],['Ancho de barrido','3 mm'],['Ciclo de trabajo','100 %'],['Frecuencia de modulación','1000 Hz'],['Diámetro de aporte','1.2 mm']].map(([k,v])=>'<div class="ox-value"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div><p class="ox-source">Fuente: Everlast RedSabre 1500, manual, p. 25. No especifica unión, posición, gas por fila ni avance manual.</p></details>';
-  footer='<button class="ox-secondary cursor-interaction" data-action="back">← Atrás</button><button class="ox-primary cursor-interaction" data-action="reset">Nuevo trabajo</button>';
- }else if(s.page==='check'){
-  body='<h2 class="ox-heading">Antes de consultar</h2><p class="ox-sub">Verifica con tu responsable. Esta lista no certifica seguridad.</p>'+safety.map((t,i)=>'<label class="ox-check"><input type="checkbox" data-check="'+i+'" '+(s.checks[i]?'checked':'')+'><span>'+t+'</span></label>').join('');
-  footer='<button class="ox-secondary cursor-interaction" data-action="back">← Atrás</button><button class="ox-primary cursor-interaction" data-action="result" '+(s.checks.every(Boolean)?'':'disabled')+'>Ver ficha</button>';
+  const guide={Soldar:['Verifica el modo de soldadura y los accesorios del procedimiento aprobado.','Confirma unión, aporte, posición y tipo de cordón con el procedimiento de trabajo.','Revisa fusión, defectos y criterios de aceptación según el procedimiento.'],Cortar:['Verifica el modo de corte, la boquilla y el gas que indica el procedimiento del equipo.','Confirma material, espesor y condiciones de contención del proceso.','Revisa dimensiones, borde y afectación térmica.'],'Limpiar superficie':['Verifica el modo de limpieza y la óptica instalada.','Confirma el sustrato y el contaminante antes de elegir el procedimiento.','Revisa remoción de la capa y que no haya daño al sustrato.'],'Limpiar cordón':['Verifica que el controlador y cabezal admitan limpieza de cordón.','Confirma material, acabado y accesorios según el procedimiento.','Revisa la remoción y el estado del cordón.']}[s.mode]||[];
+  body+='<details open><summary>Guía de operación</summary><ol>'+guide.map(t=>'<li>'+t+'</li>').join('')+'</ol></details><details><summary>Verificación antes de operar</summary><p>La lista no certifica la seguridad ni autoriza la emisión láser.</p>'+safety.map((t,i)=>'<label class="ox-check"><input type="checkbox" data-check="'+i+'" '+(s.checks[i]?'checked':'')+'><span>'+t+'</span></label>').join('')+'</details>';
+  footer='<button class="ox-secondary cursor-interaction" data-action="back">← Editar</button><button class="ox-primary cursor-interaction" data-action="reset">Nuevo trabajo</button>';
  }else if(s.page==='home'&&!quick){
-  body=top+'<h2 class="ox-heading">¿Qué vas a hacer?</h2><p class="ox-sub">Elige el trabajo que necesitas realizar.</p>'+modeButtons(s);
+  body=top+'<h2 class="ox-heading">¿Qué vas a hacer?</h2><p class="ox-sub">Selecciona el proceso para consultar sus parámetros.</p>'+modeButtons(s);
   footer='<button class="ox-primary cursor-interaction" data-action="start" '+(s.mode?'':'disabled')+'>Continuar →</button>';
  }else if(quick){
   body=top+'<h2 class="ox-heading">Nuevo trabajo</h2>'+modeButtons(s);
   if(s.mode)body+='<div class="ox-fields">'+fs.map(f=>'<div class="ox-group '+(s.focus===f.id?'ox-expanded':'')+'"><button type="button" class="ox-fieldhead cursor-interaction" data-focus="'+f.id+'" aria-expanded="'+(s.focus===f.id)+'"><span>'+f.label+'</span><small>'+(s.values[f.id]||'Elegir')+' '+(s.focus===f.id?'▴':'▾')+'</small></button>'+(s.focus===f.id?options(f,s):'')+'</div>').join('')+'</div>';
-  footer='<button class="ox-secondary cursor-interaction" data-action="reset">Limpiar</button><button class="ox-primary cursor-interaction" data-action="check" '+(s.mode&&fs.every(f=>s.values[f.id])?'':'disabled')+'>Revisar trabajo →</button>';
+  footer='<button class="ox-secondary cursor-interaction" data-action="reset">Limpiar</button><button class="ox-primary cursor-interaction" data-action="check" '+(s.mode&&fs.every(f=>s.values[f.id])?'':'disabled')+'>Consultar parámetros →</button>';
  }else{
   const current=stages[s.step];body='<div class="ox-progress" aria-label="Paso '+(s.step+1)+' de '+stages.length+'">'+stages.map((_,i)=>'<i class="'+(i<=s.step?'on':'')+'"></i>').join('')+'</div><p class="ox-sub">'+s.mode+' · Paso '+(s.step+1)+' de '+stages.length+'</p><h2 class="ox-heading">'+(s.step===0?'Identifica el material':s.step===1?'Describe el trabajo':s.step===2?'Elige la técnica':'Últimos detalles')+'</h2>'+current.map(f=>options(f,s)).join('');
-  footer='<button class="ox-secondary cursor-interaction" data-action="back">← Atrás</button><button class="ox-primary cursor-interaction" data-action="next" '+(current.every(f=>s.values[f.id])?'':'disabled')+'>'+(s.step===stages.length-1?'Revisar trabajo':'Continuar')+' →</button>';
+  footer='<button class="ox-secondary cursor-interaction" data-action="back">← Atrás</button><button class="ox-primary cursor-interaction" data-action="next" '+(current.every(f=>s.values[f.id])?'':'disabled')+'>'+(s.step===stages.length-1?'Consultar parámetros':'Continuar')+' →</button>';
  }
- app.innerHTML='<div class="ox-head"><div class="ox-brand"><span class="ox-logo">O</span><span>OCRE <small>LASER</small></span></div><small>CAPACITACIÓN</small></div><div class="ox-content" aria-live="polite">'+body+'</div><div class="ox-foot">'+footer+'</div><div class="ox-bottom">Vista de diseño · No controla el equipo</div>';
+ app.innerHTML='<div class="ox-head"><div class="ox-brand"><span class="ox-logo">O</span><span>OCRE <small>LASER</small></span></div><small>ASISTENTE DE OPERACIÓN</small></div><div class="ox-content" aria-live="polite">'+body+'</div><div class="ox-foot">'+footer+'</div><div class="ox-bottom">Asistente de consulta · No controla el equipo</div>';
 }
 root.querySelectorAll('.ox-app').forEach(app=>{
  const quick=app.dataset.layout==='quick';const s={mode:quick?'Soldar':'',values:{},page:'home',step:0,checks:[false,false,false,false],focus:'material'};
@@ -149,14 +148,14 @@ root.querySelectorAll('.ox-app').forEach(app=>{
  const action=b.dataset.action;
  if(action==='reset'){s.mode=quick?'Soldar':'';s.values={};s.page='home';s.step=0;s.focus='material';s.checks=[false,false,false,false];}
  if(action==='start'){s.page='steps';s.step=0;}
- if(action==='next'){const count=s.mode==='Soldar'?4:2;if(s.step===count-1)s.page='check';else s.step++;}
- if(action==='check'){s.page='check';}
- if(action==='result'&&s.checks.every(Boolean)){s.page='result';}
- if(action==='back'){if(s.page==='result')s.page='check';else if(s.page==='check')s.page=quick?'home':'steps';else if(s.step>0)s.step--;else s.page='home';}
+ if(action==='next'){const count=s.mode==='Soldar'?4:2;if(s.step===count-1&&fields(s.mode).every(f=>s.values[f.id]))s.page='result';else if(s.step<count-1)s.step++;}
+ if(action==='check'&&fields(s.mode).every(f=>s.values[f.id])){s.page='result';}
+ 
+ if(action==='back'){if(s.page==='result')s.page=quick?'home':'steps';else if(s.step>0)s.step--;else s.page='home';}
  render(app,s);
  if(b.dataset.field){const next=[...app.querySelectorAll('[data-field]')].find(x=>x.dataset.field===b.dataset.field&&x.dataset.value===b.dataset.value);if(next)next.focus({preventScroll:true});}
  });
- app.addEventListener('change',e=>{if(e.target.dataset.check!==undefined){s.checks[Number(e.target.dataset.check)]=e.target.checked;const button=app.querySelector('[data-action="result"]');if(button)button.disabled=!s.checks.every(Boolean);}});
+ app.addEventListener('change',e=>{if(e.target.dataset.check!==undefined){s.checks[Number(e.target.dataset.check)]=e.target.checked;}});
 });
 })();
 </script>
