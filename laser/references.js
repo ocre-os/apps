@@ -6,6 +6,7 @@ const LaserReferences = (() => {
     e23: {name:"Everlast · RedSabre 2000X/3000X",head:"SUP23T",power:"2000 / 3000 W",url:"https://www.everlastgenerators.com/sites/everlastgenerators/files/product_pdf/d01a45fb5d376d78d0f62f62fe88f1a8.pdf"},
     sup: {name:"Wuxi Super Laser · manual SUP22C",head:"SUP22C",power:"Hasta 3000 W (límite del cabezal)",url:"https://grandlasertec.com/wp-content/uploads/2025/05/sup22c.pdf"},
     mega: {name:"Megmeet · LUX-3000C, manual V1.0",head:"SUP22C",power:"3000 W (modelo)",url:"https://www.megmeet-welding.com/uploadfiles/2025/03/LUX-3000C%20Handheld%20Fiber%20Laser%20Cleaning%20Machine%20User%20Mannual%20V1.0.pdf"},
+    scotle: {name:"Scotle · manual SUP23T",head:"SUP23T",power:"Potencia nominal no identificada por fila",url:"https://www.manualslib.com/manual/4660708/Scotle-Sup23t.html?page=51"},
     sbm: {name:"SBM Laser Help · ejemplos publicados",head:"No identificado",power:"Varía según ejemplo",url:"https://sbmlaserhelp.com/features/laser-cleaning-parameters/"},
   });
   const rows = [];
@@ -32,6 +33,17 @@ const LaserReferences = (() => {
     add({id:source+"-wc",source,mode:"Limpieza de cordón",material:null,thickness:null,lens:"F150",kind:"Rango orientativo del fabricante",page:31,title:"Remoción de óxido en cordón",
       values:{"Potencia descrita":"200–900 W","Ancho máximo del programa de limpieza":"8 mm"},
       missing:"Rango general, no combinación de parámetros. Sin material, espesor, avance ni ancho elegido; el barrido y potencia deben corresponder al proceso específico. No confundir con limpieza superficial de área amplia."});
+  }
+  // Tabla de laboratorio de Scotle, p. 51. Selección de filas legibles; no identifica potencia nominal ni óptica.
+  // Los picos superiores a 1500 W no se atribuyen a modelos de 1200/1500 W descritos en otra página.
+  for(const [material,thickness,peak,scan,wire] of [
+    ["Acero",1,350,300,"1 mm"],["Acero",2,700,300,"1.2 mm"],["Acero",4,1500,300,"1.6 mm"],["Acero",6,2200,220,"1.6 mm"],["Acero",8,3000,220,"2 mm"],
+    ["Inoxidable",0.5,260,300,"ER304 · 0.8 mm"],["Inoxidable",0.8,300,300,"ER304 · 0.8 mm"],["Inoxidable",2,700,300,"ER304 · 1 mm"],["Inoxidable",4,1500,300,"ER304 · 1.2 mm"],["Inoxidable",6,2200,220,"ER304 · 1.6 mm"],["Inoxidable",8,3000,220,"ER304 · 2 mm"],
+    ["Aluminio",1,500,300,"ER5356 · 1 mm"],["Aluminio",4,1800,300,"ER5356 · 1.6 mm"],["Aluminio",5,2000,220,"ER5356 · 1.6 mm"]
+  ]){
+    add({id:"scotle-"+material+"-"+thickness,source:"scotle",mode:"Soldadura",material,thickness,lens:null,kind:"Tabla de laboratorio publicada · configuración incompleta",page:51,title:material+" · "+thickness+" mm · con aporte",
+      values:{"Potencia pico publicada":peak+" W","Velocidad de barrido":scan+" mm/s","Ancho de barrido":"3 mm","Ciclo de trabajo":"100 %","Frecuencia indicada":"2000 Hz","Aporte indicado":wire},
+      missing:"La fuente nominal, óptica, gas, unión, posición y avance manual no se identifican por fila. Se omite la velocidad de alambre (unidad de la tabla no cotejada con el controlador). No asignar estos valores a las máquinas de 1200/1500 W que aparecen en otra sección del manual; nunca exceder el límite de la configuración real."});
   }
   // Características y valores de interfaz: se mantienen separados de cualquier ajuste por material.
   for(const [lens,width] of [["F400",150],["F600",225],["F800",300]]){

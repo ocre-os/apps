@@ -8,7 +8,7 @@ const modes=["Soldadura","Corte","Limpieza","Limpieza de cordón"];
 fillSelect("refmode",modes.map(v=>[v,v]),"Todos los procesos");
 fillSelect("refsource",Object.entries(R.sources).map(([k,v])=>[k,v.head+" · "+v.name]),"Todas las fuentes");
 fillSelect("refmaterial",["Acero","Inoxidable","Aluminio"].map(v=>[v,v]),"Cualquier material");
-fillSelect("refthickness",[1,2,3].map(v=>[String(v),v+" mm"]),"Cualquier espesor");
+fillSelect("refthickness",[...new Set(R.rows.filter(r=>r.thickness!==null).map(r=>r.thickness))].sort((a,b)=>a-b).map(v=>[String(v),v+" mm"]),"Cualquier espesor");
 fillSelect("reflens",["F150","F400","F600","F800"].map(v=>[v,v]),"Cualquier óptica");
 fillSelect("refcontaminant",["Óxido ligero","Corrosión intensa","Pintura / recubrimiento grueso"].map(v=>[v,v]),"Cualquier contaminante");
 function render(){
