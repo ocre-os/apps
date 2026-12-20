@@ -1,0 +1,22 @@
+name: Laser Assistant tests
+on:
+  pull_request:
+    paths: ['laser/**', 'docs/laser-browser-test.cjs', '.github/workflows/laser-tests.yml']
+  push:
+    branches: [main]
+    paths: ['laser/**', 'docs/laser-browser-test.cjs', '.github/workflows/laser-tests.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test laser/*.test.js
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node docs/laser-browser-test.cjs
