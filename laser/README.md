@@ -1,15 +1,11 @@
-# OCRE Laser Assistant v0.2 — piloto documental
-Aplicación estática autónoma de capacitación, sin conexión a máquinas ni a Core. Catálogo público por app.json. No publicar datos de clientes ni recetas confidenciales. No hay identidad, roles, sincronización ni autorización real en el navegador. No es un sistema de seguridad funcional ni sustituye manuales o personal calificado.
-## Biblioteca documental
-La consulta se puede hacer directamente desde la biblioteca sin registrar ensayos ni completar el formulario de trabajo. Las fichas externas tienen fuente, equipo, página, condiciones y campos faltantes. Los filtros son exactos; los valores de diferentes equipos nunca se combinan y no se rellenan datos desconocidos.
-Las tablas, límites ópticos, rangos de interfaz, ejemplos de pantalla y comparaciones secundarias no son recetas intercambiables. El catálogo de recetas aprobadas permanece vacío; los documentos no se pasan al motor de autorización. No se requiere ni se simula un resultado de campo para usar la biblioteca.
-## Flujo
-Alcance inicial: SUP21T y SUP23T multifunción, SUP22C limpieza dedicada, todos limitados a fuente CW y potencia nominal de hasta 3000 W. No supone homologación de la máquina real. Identificar equipo exacto (incluye cabezal, fuente, óptica, controlador y firmware), seleccionar modo y trabajo, verificar checklist, consultar coincidencia exacta de receta. Sin coincidencia no se calculan valores ni se extrapola. Los ensayos registrados localmente son experimentales y nunca se convierten en recetas autorizadas desde el navegador. Exportar JSON para revisión; no subir automáticamente.
-## Liberación de recetas
-Técnico responsable revisa manual y configuración real, documenta ensayo y criterios de aceptación, riesgos, límites, parámetros y procedimiento; la receta requiere revisión, evidencia, aprobador y vigencia. Integrar catálogo vía PR autorizado; los casos críticos necesitan calificación formal. No versionar información sensible en este repositorio público. Ejemplos en pruebas son ficticios.
-## Pendientes
-Confirmar modelos SUP y fuente con placa y manual; validar ensayos Veracruz; verificar en teléfono Android físico (Chromium móvil emulado y offline ya probados); revisar autenticación y distribución privada si se incorporan datos reales. Sin control remoto de máquina. Para publicar: revisión/CI y autorización según AGENTS.md; main despliega por FTP.
-## Pruebas
-Desde raíz: node --test laser/*.test.js. Servir por HTTP local y comprobar los cuatro modos, bloqueo, datos incompletos, registro, exportación y recarga; verificar offline tras instalación del SW. El checklist es autodeclarado, no certifica condiciones físicas.
-
-Fuentes y protocolo: [docs/laser-referencias.md](../docs/laser-referencias.md). Prueba reproducible de Chromium: `docs/laser-browser-test.cjs` (requiere Playwright).
+# OCRE Laser v0.3 — asistente de parámetros y guía de operación
+Aplicación estática autónoma de consulta diaria, sin conexión a máquinas ni a Core. No es un curso, controlador ni sistema de seguridad funcional. 
+## Operador
+`index.html`: cuatro procesos mediante opciones cerradas ilustradas; asistente guiado o panel rápido (conserva selección al cambiar). Perfil de consulta guardado localmente (cabezal, fuente nominal y óptica); SUP22C limita a limpieza. El perfil no acredita modelo, firmware o identidad de equipo. La búsqueda usa las 45 fichas de `references.js` sin inventar ni combinar valores. Tablas de soldadura solo por coincidencia exacta de material, espesor y con aporte; las fuentes de configuración incompleta y los rangos generales se muestran separados. Si no hay coincidencia, no se extrapola. No se interpreta el aspecto del cordón como prueba de calidad.
+## Área técnica
+`technical.html`: biblioteca completa, identificación de equipo exacta y consulta de recetas mediante `LaserModel.consult` sin cambios del modelo. Ensayos locales experimentales, exportación JSON; no se requiere registrar ensayos para consultar documentación. El catálogo de recetas aprobadas está vacío intencionalmente; solo revisión técnica y PR autorizado pueden incorporar recetas. El operador no recibe ajustes autorizados a partir de categorías genéricas del frontend.
+No publicar datos de clientes ni recetas confidenciales. Los sistemas láser de clase 4 requieren condiciones seguras y un procedimiento autorizado; la lista no certifica seguridad. Perfil de consulta y ensayos quedan en este navegador, sin identidad ni sincronización.
+## Offline y publicación
+El SW v0.3 precarga ambas interfaces, catálogo, scripts y estilos; links externos requieren internet. La caché mantiene rutas canónicas incluso al abrir la biblioteca con filtros vía query string. Publicación automática FTP desde main según AGENTS.md.
+## Verificación
+`node --test laser/*.test.js`; prueba de navegador: `node docs/laser-browser-test.cjs` (Playwright + Chromium). Fuentes: [docs/laser-referencias.md](../docs/laser-referencias.md). Pendiente validar configuración de máquinas en Veracruz y realizar pruebas en Android físico; no se presenta ninguna configuración como validada sin evidencia real.

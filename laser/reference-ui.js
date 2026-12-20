@@ -36,4 +36,5 @@ groups.forEach(id=>$(id).addEventListener("change",render));
 $("refclear").onclick=()=>{groups.forEach(id=>$(id).value="");render()};
 window.openLaserLibrary=(mode)=>{$("refmode").value=mode||"";groups.slice(1).forEach(id=>$(id).value="");render();document.querySelector('[data-view="library"]').click();};
 render();
+const query=new URLSearchParams(location.search);if(query.get('view')==='library')window.openLaserLibrary(modes.includes(query.get('mode'))?query.get('mode'):'');
 })();
