@@ -20,7 +20,7 @@ async function feed(k,v){await app.locator('[data-feeder-field="'+k+'"][data-fee
 await feed('model','HLW-BTSSJ-50W');await feed('alloy','ER70S-6');await feed('diameter','1.2');
 assert.match(await app.locator('[data-feeder-reference="jasic"]').innerText(),/60–80 cm\/min/);
 assert.match(await app.locator('[data-feeder-reference="bodor-FW"]').innerText(),/65 cm\/min/);
-assert.match(await app.locator('[data-feeder-results]').innerText(),/no ajuste autorizado/);
+assert.match(await app.locator('[data-feeder-results]').innerText(),/no ajuste autorizado/);assert.match(await app.innerText(),/Rodillo V liso/);
 await feed('diameter','1.4');assert.equal(await app.locator('[data-feeder-reference]').count(),0);
 assert.match(await app.locator('[data-feeder-results]').innerText(),/No hay coincidencia/);
 await feed('diameter','1.2');await app.getByText('Parámetros del FLAMA · pantallas 1 y 2',{exact:true}).click();

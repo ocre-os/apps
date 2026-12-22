@@ -15,6 +15,7 @@ const LaserFeeder=(()=>{
   flama:{name:"FLAMA · ficha del modelo",url:"https://flamawelding.com/product/hlw-btssj-50w/"},
   ipg:{name:"IPG LightWELD · selección de aporte y velocidad",url:"https://www.lightweld.com/the-weld-shop/how-to-dial-in-handheld-laser-welding-parameters/"},
   demark:{name:"Demark · manual de otro alimentador, págs. 25–26",url:"https://www.demarkchina.cn/Content/upload/pdf/202328903/Laser-Welding-Machine-Instruction-Manual.pdf?rnd=957#page=26"},
+  ipgHardware:{name:"IPG LightWELD · rodillos y guías de alambre",url:"https://www.ipgphotonics.com/products/lightweld/lightweld-handheld-laser-welding-and-cleaning/capabilities"},
   twi:{name:"TWI · factores que afectan la calidad",url:"https://www.twi-global.com/media-and-events/press-releases/2023/handheld-laser-welding-what-to-consider"},
   miller:{name:"Miller · diagnóstico de alimentación de alambre",url:"https://www.youtube.com/watch?v=FChqIZfRrpI"}
  };

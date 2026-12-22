@@ -32,7 +32,7 @@ function feeder(s){
  if(f.alloy&&f.alloy!==F.unknown)out+=select('diameter','¿Qué diámetro dice el rollo?',F.diameters.map(v=>[v,v+' mm']));
  if(f.model&&f.alloy&&f.alloy!==F.unknown&&f.diameter){
   const rows=F.lookup(s.values,f);
-  out+='<div class="ox-summary" data-feeder-results><strong>Velocidad de aporte · Wire feed speed</strong><p class="ox-help">Comparación de otros equipos, no ajuste autorizado para el tuyo.</p>';
+  out+='<div class="ox-summary"><strong>Preparación del alimentador</strong><p>Ø '+esc(f.diameter)+' mm · '+(s.values.material==='Aluminio'?'Rodillo U y guía de baja fricción para alambre blando.':'Rodillo V liso y guía para alambre sólido duro.')+' Coincidir con el diámetro del rollo. Verifica que FLAMA admita esos accesorios.</p><p class="ox-help">'+link('ipgHardware')+'</p></div><div class="ox-summary" data-feeder-results><strong>Velocidad de aporte · Wire feed speed</strong><p class="ox-help">Comparación de otros equipos, no ajuste autorizado para el tuyo.</p>';
   if(rows.length)out+=rows.map(r=>'<div class="ox-value" data-feeder-reference="'+esc(r.id)+'"><span>'+esc(F.sources[r.source].name)+'</span><strong>'+esc(r.speed)+' cm/min</strong><span>'+esc(r.context)+' · potencia publicada '+esc(r.power)+'</span><span>'+link(r.source)+'</span></div>').join('');
   else out+='<p>No hay coincidencia documental con el material, espesor, aporte, diámetro y gas seleccionados. No se extrapola.</p>';
   out+='</div>';
