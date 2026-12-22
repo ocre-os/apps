@@ -9,3 +9,9 @@ No publicar datos de clientes ni recetas confidenciales. Los sistemas láser de 
 El SW v0.3 precarga ambas interfaces, catálogo, scripts y estilos; links externos requieren internet. La caché mantiene rutas canónicas incluso al abrir la biblioteca con filtros vía query string. Publicación automática FTP desde main según AGENTS.md.
 ## Verificación
 `node --test laser/*.test.js`; prueba de navegador: `node docs/laser-browser-test.cjs` (Playwright + Chromium). Fuentes: [docs/laser-referencias.md](../docs/laser-referencias.md). Pendiente validar configuración de máquinas en Veracruz y realizar pruebas en Android físico; no se presenta ninguna configuración como validada sin evidencia real.
+
+## v0.4 · Alimentador de aporte
+
+Perfil FLAMA HLW-BTSSJ-50W identificado por placa: 0.3–6 m/min (30–600 cm/min), Ø 0.6–1.6 mm. Las lecturas de las dos pantallas se muestran como observaciones, no consignas. La lectura de 25 cm/min está por debajo del mínimo de placa; requiere aclaración del fabricante. No se dispone de manual de ajustes verificado para ese modelo.
+
+El selector de rollo y diámetro filtra coincidencias documentales, no autoriza recetas. Los datos de JASIC (tabla 3-1, página impresa 16) y BodorWelder V1.1 (tabla 1500 W) son independientes; se conserva el contexto original, no se promedian ni se transfieren a FLAMA. Las fuentes identifican familias de acero, no grados específicos; JASIC identifica ER5356 para aluminio. Bodor se filtra por gas publicado y conserva SW/FW como etiquetas originales. El artículo técnico IPG fundamenta la dependencia entre aporte, avance y parámetros láser. Fuentes enlazadas en feeder-model.js. Sin ensayos ni parámetros aprobados; no se cambia el motor de recetas.

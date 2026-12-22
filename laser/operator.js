@@ -19,11 +19,38 @@ function references(s){const result=O.search({mode:s.mode,values:s.values,profil
 const defects={Soldar:[['Porosidad','Revisar material, limpieza y protección gaseosa según el procedimiento.'],['Falta de fusión / penetración','Detener el trabajo y comprobar preparación de la unión y procedimiento con el responsable.'],['Deformación o perforación','Detener y revisar espesor y procedimiento.'],['Cordón irregular','Verificar preparación, aporte, posición y técnica del procedimiento.']],Cortar:[['No termina el corte','Detener y comprobar espesor, material y configuración aprobada.'],['Borde irregular','Revisar accesorios y procedimiento.'],['Exceso de afectación térmica','Detener y revisar el procedimiento.']],'Limpiar superficie':[['La capa no se retira','Verificar contaminante, sustrato y procedimiento.'],['Daño al sustrato','Detener y revisar óptica y procedimiento antes de continuar.'],['Remoción irregular','Comprobar sustrato, óptica y procedimiento.']],'Limpiar cordón':[['Se conserva la oxidación','Verificar contaminante y procedimiento.'],['Daño visible al cordón','Detener y solicitar inspección del cordón.'],['Remoción irregular','Revisar configuración y procedimiento.']]};
 function diagnostic(s){return '<details class="ox-guide"><summary>Resolver problemas</summary><div class="ox-choices">'+(defects[s.mode]||[]).map(([v],i)=>'<button type="button" class="ox-option" data-defect="'+i+'" aria-pressed="'+(s.defect===i)+'">'+esc(v)+'</button>').join('')+'</div><p class="ox-help" data-diagnostic role="status">'+(s.defect!==null?esc(defects[s.mode]?.[s.defect]?.[1]||''):'Selecciona el defecto que observas.')+'</p></details>'}
 
+
+function feeder(s){
+ if(s.mode!=='Soldar')return '';
+ if(s.values.wire!=='Con aporte')return '';
+ const F=LaserFeeder,f=s.feeder,alloys=F.alloys[s.values.material]||[];
+ const select=(field,label,items)=>'<div class="ox-group"><div class="ox-label">'+esc(label)+'</div><div role="group" aria-label="'+esc(label)+'" class="ox-choices">'+items.map(([v,l])=>'<button type="button" class="ox-option cursor-interaction" data-feeder-field="'+field+'" data-feeder-value="'+esc(v)+'" aria-pressed="'+(f[field]===v)+'">'+esc(l)+'</button>').join('')+'</div></div>';
+ const link=id=>'<a href="'+esc(F.sources[id].url)+'" target="_blank" rel="noopener noreferrer">'+esc(F.sources[id].name)+'</a>';
+ let out='<section class="ox-refgroup" aria-label="Alimentador de alambre"><h3>Alimentador de alambre</h3>'+select('model','¿Qué alimentador tienes?',[[F.model,'FLAMA · '+F.model],['other','Otro / sin identificar']]);
+ if(alloys.length)out+=select('alloy','¿Qué aporte dice el rollo?',alloys.map(v=>[v,v]));
+ else out+='<p class="ox-help">Confirma el material de la pieza para seleccionar el aporte.</p>';
+ if(f.alloy&&f.alloy!==F.unknown)out+=select('diameter','¿Qué diámetro dice el rollo?',F.diameters.map(v=>[v,v+' mm']));
+ if(f.model&&f.alloy&&f.alloy!==F.unknown&&f.diameter){
+  const rows=F.lookup(s.values,f);
+  out+='<div class="ox-summary" data-feeder-results><strong>Velocidad de aporte · Wire feed speed</strong><p class="ox-help">Comparación de otros equipos, no ajuste autorizado para el tuyo.</p>';
+  if(rows.length)out+=rows.map(r=>'<div class="ox-value" data-feeder-reference="'+esc(r.id)+'"><span>'+esc(F.sources[r.source].name)+'</span><strong>'+esc(r.speed)+' cm/min</strong><span>'+esc(r.context)+' · potencia publicada '+esc(r.power)+'</span><span>'+link(r.source)+'</span></div>').join('');
+  else out+='<p>No hay coincidencia documental con el material, espesor, aporte, diámetro y gas seleccionados. No se extrapola.</p>';
+  out+='</div>';
+ }else out+='<p class="ox-help">Elige alimentador, aporte y diámetro para consultar velocidades publicadas.</p>';
+ if(f.model===F.model){
+  out+='<details class="ox-guide"><summary>Parámetros del FLAMA · pantallas 1 y 2</summary><p>Placa: 0.6–1.6 mm de alambre; 30–600 cm/min. Confirma rodillo, guía y boquilla compatibles. La placa marca 30 cm/min como mínimo; la pantalla fotografiada muestra 25. Verificar antes de usar.</p><p class="ox-doclabel">Sin valores de operación validados para este modelo</p>';
+  F.fields.forEach(([en,es],i)=>{if(i===6)out+='<h4>Pantalla 2 · pulso</h4>';if(i===0)out+='<h4>Pantalla 1 · avance</h4>';out+='<div class="ox-value"><span>'+esc(es)+' · '+esc(en)+'</span><strong>'+ (i===0?'Consultar referencias arriba':i>6?'Según modo de pulso autorizado':'Según procedimiento del equipo')+'</strong></div>';});
+  out+='<details><summary>Comparación de ajustes auxiliares (otro equipo)</summary><p>Demark documenta para su propio controlador: retardo de 0 ms, retroceso de 10 mm, compensación igual al retroceso y avance/retroceso manual de 300 cm/min como valores habituales. Su controlador de pulso es diferente. No copiar al FLAMA; confirmar sus especificaciones y secuencia.</p><p>'+link('demark')+'</p></details><details><summary>Lecturas de las fotos (no recomendadas)</summary>'+F.fields.map(([name,es,value])=>'<div class="ox-value"><span>'+esc(es)+'</span><strong>'+esc(value)+'</strong></div>').join('')+'<p>No son valores de fábrica confirmados ni ajustes de trabajo.</p></details><p class="ox-help">'+link('flama')+'</p></details>';
+ }
+ out+='<details><summary>Cómo seleccionar el aporte</summary><p>Usa la clasificación del rollo indicada por el procedimiento. La velocidad también depende del avance, potencia, ancho y unión. Los pulsos del alimentador no son los pulsos del láser ni equivalen a un cordón de escama.</p><p>'+link('ipg')+' · '+link('twi')+' · '+link('miller')+'</p></details></section>';
+ return out;
+}
+
 const unknown='No sé / no listado';
 const modes=[['Soldar','weld','Unir piezas'],['Cortar','cut','Separar piezas'],['Limpiar superficie','clean','Óxido o suciedad'],['Limpiar cordón','seam','Después de soldar']];
 const material=[['Acero al carbono','metal'],['Acero inoxidable','inox'],['Aluminio','al'],[unknown,'']];
 const pick=(id,label,options)=>({id,label,options:options.map(o=>typeof o==='string'?[o,'']:o)});
-const common=[pick('material','¿De qué material es la pieza?',material),pick('thickness','¿Qué espesor tiene?',['0.5 mm','0.8 mm','1 mm','1.5 mm','2 mm','3 mm','4 mm','5 mm','6 mm','8 mm',unknown])];
+const common=[pick('material','¿De qué material es la pieza?',material),pick('thickness','¿Qué espesor tiene?',['0.5 mm','0.8 mm','1 mm','1.5 mm','2 mm','2.5 mm','3 mm','4 mm','5 mm','6 mm','8 mm',unknown])];
 const weld=[pick('joint','¿Cómo se unen las piezas?',[['A tope','butt'],['En T','tee'],['Traslapada','lap'],['Esquina','corner'],unknown]),pick('gap','¿Hay separación entre las piezas?',['Sin separación','Hasta 0.5 mm','0.5–1 mm','Más de 1 mm',unknown]),pick('wire','¿Usarás alambre?',['Con aporte','Sin aporte',unknown]),pick('position','¿En qué posición?',['Horizontal / plana','Vertical','Sobre cabeza',unknown]),pick('pattern','¿Qué tipo de cordón pide el trabajo?',[['Continuo','cont'],['Intermitente','interm'],['Puntos','spot'],['Escama','scale'],unknown]),pick('goal','¿Para qué es la unión?',['Fijación simple','Sellado','Unión estructural',unknown]),pick('gas','¿Qué gas está instalado?',['Argón','Nitrógeno','Otro / no sé'])];
 const cut=[pick('geometry','¿Qué vas a cortar?',['Recto','Contorno','Perforación',unknown]),pick('gas','¿Qué gas está instalado?',['Nitrógeno','Aire preparado','Otro / no sé']),pick('edge','¿Qué acabado se solicita?',['Borde limpio','Separar material',unknown])];
 const clean=[pick('contaminant','¿Qué quieres retirar?',['Óxido superficial','Óxido intenso','Pintura','Grasa / aceite','Óxido de soldadura',unknown]),pick('condition','¿Qué tan adherida está la capa?',['Ligera','Moderada','Gruesa',unknown]),pick('finish','¿Qué resultado quieres?',['Metal limpio','Preparar para pintar','Conservar acabado',unknown])];
@@ -39,7 +66,7 @@ function render(app,s){
  const top='<div class="ox-status"><b></b> '+esc(profileText())+'</div>';
  if(s.page==='result'){
   let all=fs.every(f=>yes(s.values[f.id]));
-  body='<h2 class="ox-heading">Parámetros y guía</h2><p class="ox-sub">'+esc(s.mode)+' · '+esc(s.values.material)+' · '+esc(s.values.thickness)+'</p>'+top+'<div class="ox-alert" role="status"><b>'+(all?'Sin ajustes validados':'Hay datos por confirmar')+'</b>Consulta los valores documentales. No son ajustes autorizados para el equipo.</div>'+references(s);
+  body='<h2 class="ox-heading">Parámetros y guía</h2><p class="ox-sub">'+esc(s.mode)+' · '+esc(s.values.material)+' · '+esc(s.values.thickness)+'</p>'+top+'<div class="ox-alert" role="status"><b>'+(all?'Sin ajustes validados':'Hay datos por confirmar')+'</b>Consulta los valores documentales. No son ajustes autorizados para el equipo.</div>'+references(s)+feeder(s);
   body+='<details><summary>Resumen del trabajo</summary><p>'+fs.slice(2).map(f=>esc(s.values[f.id]||'Pendiente')).join(' · ')+'</p></details>';
   const guide={Soldar:['Verifica el modo de soldadura y los accesorios del procedimiento aprobado.','Confirma unión, aporte, posición y tipo de cordón con el procedimiento de trabajo.','Revisa fusión, defectos y criterios de aceptación según el procedimiento.'],Cortar:['Verifica el modo de corte, la boquilla y el gas que indica el procedimiento del equipo.','Confirma material, espesor y condiciones de contención del proceso.','Revisa dimensiones, borde y afectación térmica.'],'Limpiar superficie':['Verifica el modo de limpieza y la óptica instalada.','Confirma el sustrato y el contaminante antes de elegir el procedimiento.','Revisa remoción de la capa y que no haya daño al sustrato.'],'Limpiar cordón':['Verifica que el controlador y cabezal admitan limpieza de cordón.','Confirma material, acabado y accesorios según el procedimiento.','Revisa la remoción y el estado del cordón.']}[s.mode]||[];
   const selectedPattern=weld.find(f=>f.id==='pattern').options.find(x=>x[0]===s.values.pattern);
@@ -59,7 +86,7 @@ function render(app,s){
  app.innerHTML='<div class="ox-head"><div class="ox-brand"><img src="icon.svg" alt="" width="30" height="30"><span>OCRE <small>LASER</small></span></div><small>ASISTENTE DE OPERACIÓN</small></div><div class="ox-content" aria-live="polite">'+body+'</div><div class="ox-foot">'+footer+'</div><div class="ox-bottom">Asistente de consulta · No controla el equipo</div>';
 }
 root.querySelectorAll('.ox-app').forEach(app=>{
- let quick=read(layoutKey)==='quick';app.dataset.layout=quick?'quick':'guided';const s={mode:'',values:{},page:'home',step:0,checks:[false,false,false,false],focus:'material',defect:null};
+ let quick=read(layoutKey)==='quick';app.dataset.layout=quick?'quick':'guided';const s={mode:'',values:{},page:'home',step:0,checks:[false,false,false,false],focus:'material',defect:null,feeder:{}};
  const layoutButtons=[...root.querySelectorAll('[data-layout-choice]')];
  function showLayout(){layoutButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layoutChoice===app.dataset.layout)));}
  showLayout();render(app,s);
@@ -68,15 +95,16 @@ root.querySelectorAll('.ox-app').forEach(app=>{
  const controls={head:document.getElementById('profile-head'),power:document.getElementById('profile-power'),lens:document.getElementById('profile-lens')};
  for(const k of Object.keys(controls))controls[k].value=profile[k];
  toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});
- document.getElementById('profile-save').addEventListener('click',()=>{profile=O.profile(Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value])));const ok=write(profileKey,JSON.stringify(profile));if(s.mode&&!O.allowed(s.mode,profile)){s.mode='';s.values={};s.page='home';s.step=0;s.focus='material';s.checks=[false,false,false,false];}document.getElementById('profile-message').textContent=ok?'Perfil guardado.':'Perfil usado en esta sesión; no se pudo guardar.';if(ok){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}render(app,s);});
+ document.getElementById('profile-save').addEventListener('click',()=>{profile=O.profile(Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value])));const ok=write(profileKey,JSON.stringify(profile));if(s.mode&&!O.allowed(s.mode,profile)){s.mode='';s.values={};s.feeder={};s.page='home';s.step=0;s.focus='material';s.checks=[false,false,false,false];}document.getElementById('profile-message').textContent=ok?'Perfil guardado.':'Perfil usado en esta sesión; no se pudo guardar.';if(ok){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}render(app,s);});
  app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.mode&&O.allowed(b.dataset.mode,profile)){s.mode=b.dataset.mode;s.defect=null;s.values={};s.focus='material';s.checks=[false,false,false,false];}
+ if(b.dataset.mode&&O.allowed(b.dataset.mode,profile)){s.mode=b.dataset.mode;s.defect=null;s.values={};s.feeder={};s.focus='material';s.checks=[false,false,false,false];}
  if(b.dataset.focus){s.focus=s.focus===b.dataset.focus?'':b.dataset.focus;}
- if(b.dataset.field){s.values[b.dataset.field]=b.dataset.value;if(quick){const fs=fields(s.mode);const i=fs.findIndex(f=>f.id===b.dataset.field);s.focus=fs[i+1]?.id||'';}s.checks=[false,false,false,false];}
+ if(b.dataset.field){if(['material','wire'].includes(b.dataset.field)&&s.values[b.dataset.field]!==b.dataset.value)s.feeder={};s.values[b.dataset.field]=b.dataset.value;if(quick){const fs=fields(s.mode);const i=fs.findIndex(f=>f.id===b.dataset.field);s.focus=fs[i+1]?.id||'';}s.checks=[false,false,false,false];}
+ if(b.dataset.feederField){const k=b.dataset.feederField,v=b.dataset.feederValue;if(k==='alloy'&&s.feeder.alloy!==v)s.feeder.diameter='';s.feeder[k]=v;render(app,s);[...app.querySelectorAll('[data-feeder-field]')].find(x=>x.dataset.feederField===k&&x.dataset.feederValue===v)?.focus({preventScroll:true});return;}
  if(b.dataset.defect!==undefined){const idx=Number(b.dataset.defect);if(defects[s.mode]?.[idx]){s.defect=idx;app.querySelectorAll('[data-defect]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.defect)===idx)));app.querySelector('[data-diagnostic]').textContent=defects[s.mode][idx][1];}return;}
  const action=b.dataset.action;
- if(action==='reset'){s.mode='';s.defect=null;s.values={};s.page='home';s.step=0;s.focus='material';s.checks=[false,false,false,false];}
+ if(action==='reset'){s.mode='';s.defect=null;s.values={};s.feeder={};s.page='home';s.step=0;s.focus='material';s.checks=[false,false,false,false];}
  if(action==='start'&&O.allowed(s.mode,profile)){s.page='steps';s.step=0;}
  if(action==='next'){const count=s.mode==='Soldar'?4:2;if(s.step===count-1&&O.allowed(s.mode,profile)&&fields(s.mode).every(f=>s.values[f.id]))s.page='result';else if(s.step<count-1)s.step++;}
  if(action==='check'&&O.allowed(s.mode,profile)&&fields(s.mode).every(f=>s.values[f.id])){s.page='result';}

@@ -16,12 +16,24 @@ await choose('joint','A tope');await choose('gap','Sin separación');await next(
 await choose('wire','Con aporte');await choose('position','Horizontal / plana');await next();
 await choose('pattern','Continuo');await choose('goal','Fijación simple');await choose('gas','Argón');await next();
 assert.match(await app.innerText(),/Sin ajustes validados/);assert.match(await app.innerText(),/600 W/);assert.match(await app.innerText(),/REFERENCIA DOCUMENTAL/);assert.equal(await app.locator('[data-reference="e15-w-Acero-2"]').count(),1);
+async function feed(k,v){await app.locator('[data-feeder-field="'+k+'"][data-feeder-value="'+v+'"]').click()}
+await feed('model','HLW-BTSSJ-50W');await feed('alloy','ER70S-6');await feed('diameter','1.2');
+assert.match(await app.locator('[data-feeder-reference="jasic"]').innerText(),/60–80 cm\/min/);
+assert.match(await app.locator('[data-feeder-reference="bodor-FW"]').innerText(),/65 cm\/min/);
+assert.match(await app.locator('[data-feeder-results]').innerText(),/no ajuste autorizado/);
+await feed('diameter','1.4');assert.equal(await app.locator('[data-feeder-reference]').count(),0);
+assert.match(await app.locator('[data-feeder-results]').innerText(),/No hay coincidencia/);
+await feed('diameter','1.2');await app.getByText('Parámetros del FLAMA · pantallas 1 y 2',{exact:true}).click();
+assert.match(await app.innerText(),/30–600 cm\/min/);assert.match(await app.innerText(),/pantalla fotografiada muestra 25/);
+await app.getByText('Lecturas de las fotos (no recomendadas)',{exact:true}).click();assert.match(await app.innerText(),/25 cm\/min/);
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+console.log('PASS: alimentador FLAMA, fuentes comparadas, valores observados y no extrapolación');
 await app.getByText('Resolver problemas',{exact:true}).click();await app.getByRole('button',{name:'Porosidad',exact:true}).click();assert.match(await app.locator('[data-diagnostic]').innerText(),/protección gaseosa/);
 assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 console.log('PASS: operador guiado, referencia real, guía, diagnóstico y viewport móvil');
 await p.getByRole('button',{name:'Rápido',exact:true}).click();await app.locator('[data-action="reset"]').click();await app.locator('[data-mode="Cortar"]').click();
 await choose('material','Acero al carbono');await choose('thickness','2 mm');await choose('geometry','Recto');await choose('gas','Nitrógeno');await choose('edge','Borde limpio');await app.locator('[data-action="check"]').click();
-assert.match(await app.innerText(),/Parámetros publicados/);assert.equal(await app.locator('[data-reference="e15-c"]').count(),1);
+assert.equal(await app.getByRole('region',{name:'Alimentador de alambre'}).count(),0);assert.match(await app.innerText(),/Parámetros publicados/);assert.equal(await app.locator('[data-reference="e15-c"]').count(),1);
 console.log('PASS: operador rápido, cambio de modo, referencia general');
 await p.getByRole('button',{name:'Equipo',exact:true}).click();await p.locator('#profile-head').selectOption('SUP22C');await p.locator('#profile-power').selectOption('3000');await p.locator('#profile-lens').selectOption('F600');await p.locator('#profile-save').click();
 assert.equal(await app.locator('[data-mode="Soldar"]').isDisabled(),true);
